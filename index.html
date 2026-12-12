@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#10151d">
+<title>F1 RACING 2027 – Darmowa gra wyścigowa F1 online</title>
+<meta name="description" content="Zagraj w F1 RACING 2027 – przeglądarkową grę wyścigową. Wybierz zespół, ścigaj się na torach, rozwijaj karierę i walcz o najlepsze czasy okrążeń." />
+<meta name="robots" content="index,follow" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="F1 RACING 2027 – Darmowa gra wyścigowa online" />
+<meta property="og:description" content="Wsiądź do bolidu, rozpocznij karierę i walcz o najlepsze czasy w F1 RACING 2027." />
+<meta name="twitter:card" content="summary" />
+<style>
+:root{--bg:#10151d;--panel:#1b2430;--accent:#e32935;--muted:#aab5c2;--white:#f5f7fa}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif;touch-action:auto}
+#game{position:fixed;inset:0;display:none;touch-action:none}canvas{display:block;width:100%;height:100%}
+#menu{position:fixed;inset:0;overflow:auto;background:radial-gradient(circle at 75% 15%,#344357 0,#151d28 38%,#0d1219 100%);padding:22px 16px 30px}
+.wrap{max-width:760px;margin:auto}.brand{font-size:clamp(28px,7vw,48px);font-weight:900;letter-spacing:-1.5px}.brand span{color:#ff3947}.sub{color:var(--muted);margin:7px 0 22px}
+.panel{background:#1b2430eF;border:1px solid #394655;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 12px 35px #0005}
+h2{font-size:18px;margin:0 0 12px}p{color:#c1cbd6;line-height:1.45;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{border:0;border-radius:12px;background:var(--accent);color:white;font-weight:800;padding:14px 16px;font-size:15px;cursor:pointer}
+button.secondary{background:#344252}button:active{transform:scale(.98)}
+.team-choice.selected,.driver-choice.selected{outline:3px solid #fff;box-shadow:0 0 0 2px var(--accent) inset;background:#a91f2a}
+.driver-choice{background:#344252}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #536274;background:#101720;color:white;font-size:16px;margin:5px 0 12px}
+label{display:block;color:#c5cfda;font-size:13px;font-weight:700;margin-top:8px}
+.small{font-size:12px;color:#9eabb9}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+.hudtop{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}
+.hudbox{background:#101720d9;border:1px solid #ffffff25;border-radius:10px;padding:9px 12px;font-weight:800;text-shadow:0 1px 2px #000}
+#status{position:absolute;top:64px;left:12px;background:#101720c9;padding:7px 10px;border-radius:8px;font-size:12px}
+#leaderboard{position:absolute;top:104px;left:12px;width:154px;background:#101720df;border:1px solid #ffffff30;border-radius:10px;padding:7px 9px;font-size:11px;line-height:1.55}
+#leaderboard strong{display:block;font-size:11px;letter-spacing:.5px;margin-bottom:3px;color:#ff737b}
+.lbrow{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden}
+.lbrow.me{color:#fff;font-weight:900;background:#a8202b;border-radius:4px;padding:0 3px}.lbtyre{font-size:9px;color:#cbd5df;opacity:.95;margin-left:4px}.lbtyre.warn{color:#ffb02e}.lbtyre.danger{color:#ff6969}
+#controls{position:absolute;bottom:18px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:end;pointer-events:auto}
+.cluster{display:flex;gap:10px;align-items:end}.ctrl{width:66px;height:66px;border-radius:50%;background:#172331c9;border:2px solid #ffffff88;font-size:22px;touch-action:none;user-select:none}
+.ctrl.long{height:78px;width:78px;border-radius:18px;font-size:13px}.ctrl.brake{background:#a51e2bc9}.ctrl.gas{background:#16814bc9}
+#pause{position:absolute;right:12px;top:112px;pointer-events:auto;background:#101720dc;padding:9px 12px}
+#cameraToggle{position:absolute;right:12px;top:158px;pointer-events:auto;background:#101720dc;padding:9px 12px;font-size:22px;min-width:46px}
+#pitStop{position:absolute;right:12px;top:204px;pointer-events:auto;background:#a66a16dc;padding:9px 12px;font-size:12px}#tyreHud{position:absolute;top:64px;right:12px;background:#101720d9;border:1px solid #ffffff30;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:800}#pitModal .panel{width:min(440px,100%);text-align:left}#pitModal button{width:100%;margin-top:8px}#pitModal .small{margin-top:10px}
+.subMenu{position:fixed;inset:0;overflow:auto;background:radial-gradient(circle at 75% 15%,#344357 0,#151d28 38%,#0d1219 100%);padding:22px 16px 30px;z-index:10}
+.modal{position:fixed;inset:0;background:#080d14dd;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal .panel{width:min(440px,100%);text-align:center}
+#startLights{position:absolute;top:24%;left:50%;transform:translateX(-50%);display:none;gap:8px;padding:12px 16px;background:#101720eF;border:1px solid #ffffff55;border-radius:16px;z-index:5}
+.light{width:24px;height:24px;border-radius:50%;background:#351116;border:2px solid #8a333b;box-shadow:inset 0 0 6px #000}
+.light.on{background:#ff182d;box-shadow:0 0 16px #ff182d,inset 0 0 5px #fff}
+#careerToast{display:none;margin-top:12px;padding:12px;border-radius:10px;background:#303b49;color:#fff;text-align:center;font-weight:900;letter-spacing:1px}
+#startRace{width:100%;margin-top:14px;font-size:17px;padding:16px}
+#newsModal{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;align-items:center}#newsModal .panel{width:min(560px,100%);max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);display:flex;flex-direction:column;overflow:hidden;text-align:left;border:1px solid #6d5b16;touch-action:pan-y}#newsModal .newsBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}#newsModal #closeNews{flex:0 0 auto;position:sticky;bottom:0}
+.newsTitle{font-size:clamp(34px,9vw,54px);font-weight:1000;text-align:center;color:#ffd400;letter-spacing:1px;margin:0 0 2px;text-shadow:0 2px 14px #ffd40033}
+.newsSub{font-size:21px;font-weight:900;text-align:center;color:#fff;margin:0 0 18px}
+.newsBody{background:#111923;border-radius:12px;padding:14px;color:#dce4ed;line-height:1.55}
+#tyreChoiceModal .panel{width:min(520px,100%)}
+.tyreChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.tyreChoices button{padding:12px 7px;min-height:90px;font-size:13px}
+.tyreChoices button.selected{outline:3px solid #ffd400;background:#735a12}
+@media(max-width:390px){.tyreChoices{grid-template-columns:1fr}.tyreChoices button{min-height:0}}
+#overlay{position:fixed;inset:0;background:#080d14dd;display:none;align-items:center;justify-content:center;padding:18px}
+#overlay .panel{width:min(760px,100%);max-height:90vh;overflow:auto;text-align:center}
+#resultsWrap{display:none;margin:14px 0;text-align:left}
+#resultsTable{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+#resultsTable th,#resultsTable td{padding:8px 7px;border-bottom:1px solid #ffffff20;text-align:left}
+#resultsTable th{color:#aebccc;font-size:11px;text-transform:uppercase;position:sticky;top:0;background:#1b2430}
+#resultsTable tr.me{background:#71313a;font-weight:800}
+#resultsTable td:first-child,#resultsTable th:first-child{text-align:center;width:42px}
+#resultsTable td:last-child,#resultsTable th:last-child{text-align:right;white-space:nowrap}
+@media(max-width:440px){#resultsTable{font-size:11px}#resultsTable th,#resultsTable td{padding:7px 4px}}
+@media(max-width:420px){.ctrl{width:58px;height:58px}.ctrl.long{width:70px;height:72px}.hudbox{font-size:13px;padding:8px}}
+
+.navscreen{min-height:100%;max-width:760px;margin:auto;padding:clamp(34px,10vh,90px) 18px 30px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+.heroTitle{font-size:clamp(34px,9vw,66px);font-weight:1000;letter-spacing:-2px;line-height:1.02;color:#fff;text-shadow:0 5px 25px #0008}
+.heroSub{font-size:clamp(16px,4vw,22px);color:#d3dce6;margin:18px 0 42px}
+.playButton{background:#159447;color:white;font-size:clamp(23px,6vw,32px);padding:20px;border-radius:14px;box-shadow:0 8px 25px #15944755}
+.modeGrid,.categoryGrid{display:grid;grid-template-columns:1fr;gap:14px;margin:26px 0}
+.modeCard,.categoryCard{min-height:88px;background:linear-gradient(120deg,#26394b,#182431);border:1px solid #53677c;border-radius:16px;font-size:clamp(19px,5vw,25px);letter-spacing:.4px}
+.careerCard{color:#ffd447;border:1px solid #b98d22;background:linear-gradient(120deg,#4a3b17,#252a2d)}
+.categoryGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.categoryCard{min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:10px;font-size:clamp(20px,5vw,27px)}
+.categoryCard.f2{background:linear-gradient(135deg,#293b53,#1a2636)}.categoryCard small{font-size:11px;color:#aebdcb;letter-spacing:2px}
+.navBack{max-width:240px;align-self:center;width:100%;margin-top:16px}
+#lapTimer{display:none!important}#lapTiming{position:absolute;top:58px;right:12px;display:none;min-width:164px;z-index:5;font-variant-numeric:tabular-nums;text-align:right;font-weight:900;pointer-events:auto}#bestLapDisplay{background:#7136a8;color:#fff;border-radius:8px 8px 0 0;padding:7px 10px;font-size:11px;letter-spacing:.35px}#bestLapValue{display:block;font-size:16px;margin-top:3px}#currentLapDisplay{background:#69717c;color:#fff;border-radius:0 0 8px 8px;padding:7px 10px;font-size:11px;letter-spacing:.35px}#currentLapValue{display:block;font-size:16px;margin-top:3px}#saveLapBtn{display:none;pointer-events:auto;align-self:center;max-width:145px;padding:9px 10px;border-radius:8px;background:#293b52;border:1px solid #9a72ce;color:#fff;font-size:10px;font-weight:1000;letter-spacing:.2px;cursor:pointer}#saveLapBtn:active{transform:scale(.98)}#mpWorldTitle{display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;color:#fff;font-weight:1000;font-size:clamp(16px,4vw,23px);text-align:center;white-space:nowrap;text-shadow:0 2px 8px #000}
+@media(max-width:390px){.categoryGrid{grid-template-columns:1fr}.categoryCard{min-height:100px}}
+.careerTable{overflow-x:auto;margin:8px 0 16px}.careerTable table{width:100%;border-collapse:collapse;font-size:12px}.careerTable th,.careerTable td{padding:7px 5px;border-bottom:1px solid #ffffff20;text-align:left}.careerTable th{color:#ffd447}.careerTab{font-weight:900}.careerTrack{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #ffffff20}.careerTrack button{padding:8px 10px;font-size:12px}
+
+.mpScreen{min-height:100%;max-width:760px;margin:auto;padding:28px 16px 36px;text-align:center;display:none;flex-direction:column;justify-content:center}
+.mpPanel{background:#1b2633;border:1px solid #53677c;border-radius:15px;padding:16px;margin:12px 0;text-align:left}
+.mpBtn{width:100%;min-height:66px;margin:7px 0;background:linear-gradient(120deg,#26394b,#182431);border:1px solid #53677c;border-radius:13px;font-size:20px;font-weight:900;color:#fff}
+.mpScroll{max-height:52vh;overflow-y:auto;border:1px solid #526173;border-radius:10px;margin-top:12px}
+.mpTable{width:100%;border-collapse:collapse;font-size:12px;text-align:left}.mpTable th,.mpTable td{padding:9px 6px;border-bottom:1px solid #ffffff20}.mpTable th{position:sticky;top:0;background:#202d3b;color:#ffd447}.mpTable tr.myRank{background:#176b3a;color:#fff;font-weight:900}
+.mpSmall{font-size:12px;color:#aebdcb}.mpScreen input,.mpScreen select{width:100%;margin:6px 0 12px}
+.gameDeveloperTag{display:inline-block;margin-left:7px;padding:2px 6px;border-radius:4px;background:#3a310b;color:#ffd400;font-size:10px;font-weight:900;letter-spacing:.7px;vertical-align:middle;border:1px solid #ffd40066}
+</style>
+</head>
+<body>
+<div id="menu">
+ <div id="landing" class="navscreen"><div id="languageBox" style="position:absolute;top:14px;right:14px;z-index:10"><select id="languageSelect" aria-label="Language" style="padding:9px 12px;border-radius:8px;background:#172331;color:#fff;border:1px solid #718096;font-weight:800"><option value="pl">🇵🇱 Polski</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option></select></div><div class="heroTitle">FORMULA RACING 2027</div><div class="heroSub">Zobacz swoje umiejętności na torze!</div><button id="playNow" class="playButton">GRAJ</button></div>
+ <div id="modeSelect" class="navscreen" style="display:none"><div class="brand">WYBIERZ <span>TRYB</span></div><div class="modeGrid">
+  <button id="careerMode" class="modeCard careerCard">TRYB KARIERY 🏎️</button>
+  <button id="raceMode" class="modeCard">WYŚCIG</button><button id="trainingMode" class="modeCard">TRENING</button><button id="multiplayerMode" class="modeCard">MULTIPLAYER MODE</button>
+ </div><button id="modeBack" class="secondary navBack">Wróć</button></div>
+ <div id="mpProfileScreen" class="mpScreen"><div class="brand">MULTIPLAYER <span>PROFILE</span></div><div class="mpPanel"><h2>Utwórz profil gracza</h2><label for="mpNick">Nick gracza</label><input id="mpNick" maxlength="20" placeholder="Wpisz swój nick"><label for="mpCountry">Kraj</label><p class="mpSmall">Please select your real country.</p><select id="mpCountry"><option value="">Wybierz kraj</option></select><button id="mpProfileSave" class="mpBtn">ZATWIERDŹ PROFIL</button><p class="mpSmall">Nick i kraj będą przypisane do Twojego profilu na tym urządzeniu.</p></div><button id="mpProfileBack" class="secondary navBack">Wróć</button></div>
+ <div id="mpMenuScreen" class="mpScreen"><div class="brand">MULTIPLAYER <span>MODE</span></div><button id="mpWorldTimes" class="mpBtn">🌍 WORLD BEST TIMES</button><button id="mpOnlineRace" class="mpBtn">🏁 WYŚCIG ONLINE</button><div class="mpPanel"><strong id="mpProfileSummary">Profil gracza</strong></div><button id="mpMenuBack" class="secondary navBack">Wróć</button></div>
+ <div id="mpCategoryScreen" class="mpScreen"><div class="brand">WORLD BEST <span>TIMES</span></div><button id="mpF1" class="mpBtn">F1</button><button id="mpF2" class="mpBtn">F2</button><button id="mpCategoryBack" class="secondary navBack">Wróć</button></div>
+ <div id="mpSetupScreen" class="mpScreen"><div class="brand">WORLD BEST <span>TIMES</span></div><div class="mpPanel"><label for="mpTrack">Wybierz tor</label><select id="mpTrack"></select><label for="mpTeam">Wybierz zespół</label><select id="mpTeam"></select><button id="mpShowRanking" class="mpBtn">ZATWIERDŹ I POKAŻ RANKING</button></div><button id="mpSetupBack" class="secondary navBack">Wróć</button></div>
+ <div id="mpRankingScreen" class="mpScreen"><div class="brand">WORLD BEST <span>TIMES</span></div><div class="mpPanel"><h2 id="mpRankingHeading">F1 • Tor</h2><p class="mpSmall">TOP 10 widoczne od razu • przewiń, aby zobaczyć miejsca 11–50</p><div class="mpScroll" id="mpRankScroll"><table class="mpTable"><thead><tr><th>Poz.</th><th>Nick gracza</th><th>Kraj</th><th>Zespół</th><th>Czas okrążenia</th></tr></thead><tbody id="mpRankRows"></tbody></table></div><div class="mpPanel" style="margin-top:12px"><strong>TWÓJ WYNIK</strong><div id="mpOwnRank">Twoja pozycja pojawi się po opublikowaniu wyników.</div></div><p class="mpSmall">Globalne rekordy są pobierane z serwera World Best Times, jeśli konfiguracja serwera została uzupełniona.</p></div><button id="mpRankingBack" class="secondary navBack">Wróć do wyboru toru</button><button id="mpDoLaps" class="mpBtn">🏁 ZRÓB SWOJE OKRĄŻENIA</button></div>
+ <div id="categorySelect" class="navscreen" style="display:none"><div class="brand">WYBIERZ <span>KATEGORIĘ</span></div><div class="categoryGrid">
+  <button id="f1Category" class="categoryCard"><span>F1 CARS</span><small>FORMULA 1</small></button>
+  <button id="f2Category" class="categoryCard f2"><span>F2 CARS</span><small>FORMULA 2</small></button>
+ </div><button id="categoryBack" class="secondary navBack">Wróć</button></div>
+ <div id="raceSetup" class="wrap" style="display:none">
+ <div class="brand">USTAWIENIA <span>WYŚCIGU</span></div>
+ <div class="sub" id="setupSubtitle">Wybierz zespół, kierowcę i tor.</div>
+ <div class="panel"><h2>Ustawienia kierowcy</h2><p class="small">Widok zza bolidu • sterowanie dotykowe • realistyczniejsza bezwładność i przyczepność</p></div>
+ <div class="panel"><h2>⚙️ Ustawienia wyścigu</h2>
+  <label for="aiLevel">Poziom AI: <strong id="aiLevelValue">50</strong>/100</label>
+  <input id="aiLevel" type="range" min="1" max="100" value="50" step="1" style="padding:0;accent-color:#e32935">
+  <p class="small">Im wyższy poziom, tym szybsi i trudniejsi rywale.</p>
+ </div>
+ <div class="panel"><h2>Wybierz zespół</h2>
+  <p class="small">Kliknij zespół, a następnie wybierz jednego z dwóch kierowców.</p>
+  <div id="teamChoices" class="grid">
+   <button type="button" class="team-choice" data-team="Scuderio Ferarro">🔴 Scuderio Ferarro</button>
+   <button type="button" class="team-choice secondary" data-team="Mercodes">⚪ Mercodes</button>
+   <button type="button" class="team-choice secondary" data-team="Red Ball">🔵 Red Ball</button>
+   <button type="button" class="team-choice secondary" data-team="Mecloren">🟠 Mecloren</button>
+   <button type="button" class="team-choice secondary" data-team="Racing Balls">⚪ Racing Balls</button>
+   <button type="button" class="team-choice secondary" data-team="Hess">⚫ Hess</button>
+   <button type="button" class="team-choice secondary" data-team="Eston Marton">🟢 Eston Marton</button>
+   <button type="button" class="team-choice secondary" data-team="Eudi F1">🔴 Eudi F1</button>
+   <button type="button" class="team-choice secondary" data-team="Weliams">🔵 Weliams</button>
+   <button type="button" class="team-choice secondary" data-team="Elpine">🩷 Elpine</button>
+   <button type="button" class="team-choice secondary" data-team="Cadollac">⚫ Cadollac</button>
+  </div>
+  <div id="driverPanel" style="margin-top:16px">
+   <h2 style="margin-bottom:8px">Wybierz kierowcę: <span id="chosenTeam">Scuderia Rosso</span></h2>
+   <div id="driverChoices" class="grid">
+    <button type="button" class="driver-choice">Marco Velari</button>
+    <button type="button" class="driver-choice secondary">Luca Ferretti</button>
+   </div>
+  </div>
+  <label for="track">Tor</label><select id="track">
+<option value="0">Marina Coast Circuit</option><option value="1">Desert Crown GP</option><option value="2">Emerald Forest Ring</option><option value="3">Old Town Grand Prix</option><option value="4">Mountain Apex Circuit</option><option value="5">Baku City GP</option><option value="6">Monaco Harbor GP</option><option value="7">Silverstone Apex GP</option><option value="8">Suzuka Dragon GP</option><option value="9">Monza Speed GP</option></select>
+  <label for="laps">Liczba okrążeń</label><select id="laps"><option>3</option><option selected>5</option><option>8</option><option>10</option></select>
+ </div>
+ <div class="panel" id="raceHelp"><h2>Jak grać?</h2><p>Przyciski ◀ ▶ skręcają, zielony przycisk przyspiesza, czerwony hamuje. Wyprzedzaj rywali, pilnuj opon i zjeżdżaj do pit lane przy prostej startowej, gdy jedziesz poniżej 80 km/h!</p><p class="small">To pierwsza, demonstracyjna wersja gry. Działa w przeglądarce Androida; do instalacji jako aplikacja potrzebny będzie kolejny etap.</p></div><div class="panel"><button id="startRace">🏁 ROZPOCZNIJ WYŚCIG</button><button id="setupBack" class="secondary" style="width:100%;margin-top:9px">Wróć do trybów</button><div id="careerToast">COMING SOON</div></div>
+</div></div></div>
+<div id="weekendMenu" class="subMenu" style="display:none"><div class="wrap"><div class="brand">PEŁNY <span>WEEKEND</span></div><div class="panel"><h2>Weekend wyścigowy</h2><p>Najpierw zalicz kwalifikacje, aby ustalić pozycję startową.</p><button id="qualifying" style="width:100%">⏱️ KWALIFIKACJE</button><button id="weekendRace" class="secondary" style="width:100%;margin-top:10px">🏁 ROZPOCZNIJ WYŚCIG</button><button id="weekendBack" class="secondary" style="width:100%;margin-top:10px">Wróć do menu</button></div></div></div>
+<div id="careerMenu" class="subMenu" style="display:none"><div class="wrap"><div class="brand">KARIERA <span>KIEROWCY</span></div>
+<div id="careerChoose" class="panel"><div class="grid"><button id="careerLoad" class="secondary" type="button">WCZYTAJ KARIERĘ</button><button id="careerSave" class="secondary" type="button">ZAPISZ POSTĘPY</button></div><p id="careerSaveStatus" class="small" aria-live="polite"></p><h2>Poziom trudności kariery</h2><label for="careerAiLevel">Trudność AI: <strong id="careerAiLevelValue">50</strong>/100</label><input id="careerAiLevel" type="range" min="1" max="100" value="50" step="1" style="width:100%;padding:0;accent-color:#e32935"><p class="small" id="careerDifficultyHint">Zrównoważona rywalizacja.</p><h2>Jak chcesz zacząć karierę?</h2><button id="careerF1" style="width:100%;margin:7px 0">F1 <small style="display:block;font-size:12px;font-weight:500">Od razu zaczynam F1 i wybieram zespół</small></button><button id="careerF2" class="secondary" style="width:100%;margin:7px 0">F2 <small style="display:block;font-size:12px;font-weight:500">Wybieram zespół w F2</small></button></div>
+<div id="careerTeamPick" class="panel" style="display:none"><h2>Wybierz sposób rozpoczęcia kariery</h2>
+<div class="grid" style="margin-bottom:14px"><button id="careerExistingDriver" class="secondary" type="button">Wybierz istniejącego kierowcę</button><button id="careerCreateDriver" type="button">STWÓRZ WŁASNEGO KIEROWCĘ</button></div>
+<div id="careerCustomForm" style="display:none;background:#111923;border:1px solid #536274;border-radius:12px;padding:12px;margin-bottom:14px">
+<h2>Twój kierowca</h2><label for="careerFirstName">Imię</label><input id="careerFirstName" maxlength="20" placeholder="Wpisz imię"><label for="careerLastName">Nazwisko</label><input id="careerLastName" maxlength="24" placeholder="Wpisz nazwisko"><p class="small">Następnie wybierz zespół i kierowcę, którego miejsce zajmiesz.</p>
+</div>
+<h2>Wybierz zespół</h2><div id="careerTeamChoices" class="grid"></div><p>Wybrany zespół: <b id="careerChosenTeam">—</b></p>
+<h2 id="careerDriverHeading">Wybierz kierowcę</h2><div id="careerDriverChoices" class="grid"></div>
+<button id="careerConfirmTeam" style="width:100%;margin-top:12px">ROZPOCZNIJ KARIERĘ</button></div>
+<div id="careerDashboard" style="display:none"><div class="panel"><div class="grid"><button id="careerSaveDash" class="secondary" type="button">ZAPISZ POSTĘPY</button><button id="careerLoadDash" class="secondary" type="button">WCZYTAJ KARIERĘ</button></div><p id="careerSaveStatusDash" class="small" aria-live="polite"></p><h2 id="careerSeasonTitle">SEZON 1 • F1</h2><p id="careerCurrentRace">Obecny wyścig: —</p><p id="careerNextRace">Następny wyścig: —</p><p id="careerMySeat" class="small"></p><p id="careerDifficultySummary" class="small">Poziom trudności: 50/100</p><label for="careerDifficultyLive">Zmień trudność AI w trakcie kariery: <strong id="careerDifficultyLiveValue">50</strong>/100</label><input id="careerDifficultyLive" type="range" min="1" max="100" value="50" step="1" style="width:100%;padding:0;accent-color:#e32935"><p class="small">Zużycie opon działa podczas wyścigów kariery: zużyte opony zmniejszają tempo i przyczepność. Zmieniaj je podczas pit stopów.</p><button id="careerStartCurrent" style="width:100%">🏁 ROZPOCZNIJ OBECNY WYŚCIG</button></div>
+<div class="panel"><button class="careerTab" data-career-tab="drivers" style="width:100%;margin:4px 0">TABELA KIEROWCÓW</button><div id="careerDriversTable" class="careerTable"></div>
+<button class="careerTab secondary" data-career-tab="teams" style="width:100%;margin:4px 0">TABELA KONSTRUKTORÓW</button><div id="careerTeamsTable" class="careerTable" style="display:none"></div>
+<button class="careerTab secondary" data-career-tab="stats" style="width:100%;margin:4px 0">STATYSTYKI KIEROWCÓW</button><div id="careerStatsTable" class="careerTable" style="display:none"></div>
+<button class="careerTab secondary" data-career-tab="calendar" style="width:100%;margin:4px 0">KALENDARZ / START WYŚCIGU</button><div id="careerCalendar" class="careerTable" style="display:none"></div></div>
+<div class="panel" id="careerOffers" style="display:none"><h2>KONIEC SEZONU — OFERTY ZESPOŁÓW</h2><p>Oferty zależą od Twoich wyników w zakończonym sezonie.</p><p id="careerOfferSummary" class="small"></p><div id="careerOffersF1"><h3>Oferty F1</h3><div id="careerF1Offers" class="grid"></div></div><div id="careerOffersF2"><h3>Oferty F2</h3><div id="careerF2Offers" class="grid"></div></div></div></div>
+<button id="careerBack" class="secondary" style="width:100%;margin:12px 0">Wróć do menu</button></div></div>
+<div id="modeModal" class="modal"><div class="panel"><h2>Jak chcesz rozpocząć?</h2><button id="directRace" style="width:100%">🏁 OD RAZU WYŚCIG</button><button id="fullWeekend" class="secondary" style="width:100%;margin-top:10px">⏱️ KWALIFIKACJE</button><button id="modeCancel" class="secondary" style="width:100%;margin-top:10px">Anuluj</button></div></div>
+<div id="skipQualiModal" class="modal"><div class="panel"><h2>Czy na pewno chcesz pominąć kwalifikacje i rozpocząć wyścig?</h2><div class="grid"><button id="skipYes">Tak</button><button id="skipNo" class="secondary">Nie</button></div></div></div>
+<div id="careerSessionModal" class="modal"><div class="panel"><h2>Jak chcesz rozpocząć weekend?</h2><button id="careerRaceNow" style="width:100%">🏁 WYŚCIG OD RAZU</button><button id="careerQualiFirst" class="secondary" style="width:100%;margin-top:10px">⏱️ KWALIFIKACJE</button><button id="careerSessionCancel" class="secondary" style="width:100%;margin-top:10px">Anuluj</button></div></div>
+
+<div id="saveLapModal" class="modal" style="display:none;z-index:45"><div class="panel"><h2 style="color:#fff">NA PEWNO ZAPISAĆ OKRĄŻENIE?</h2><p style="color:#cbd5df">Twoje najlepsze okrążenie:</p><div id="saveLapTime" style="font-size:30px;font-weight:1000;color:#b879ff;margin:14px 0">--:--.---</div><p id="saveLapMessage" style="color:#cbd5df"></p><button id="confirmSaveLap" style="width:100%;margin-top:10px">TAK, ZAPISZ</button><button id="cancelSaveLap" class="secondary" style="width:100%;margin-top:8px">ANULUJ</button>
+<button id="saveGoRanking" class="mpBtn" style="display:none;width:100%;margin-top:10px">WYJDŹ DO RANKINGU</button>
+<button id="saveContinueLaps" class="secondary" style="display:none;width:100%;margin-top:8px">RÓB KOLEJNE OKRĄŻENIA</button></div></div>
+<div id="newsModal" class="modal" style="display:flex;z-index:40"><div class="panel"><div class="newsTitle">AKTUALNOŚCI</div><div class="newsSub">Co nowego?</div><div class="newsBody"><strong>F1 RACING 2027 — WERSJA ADMINA 3.7 • OSTATNIA AKTUALIZACJA PRZED ŚWIATOWĄ PREMIERĄ</strong><ul><li>Opony samochodów AI zużywają się i wpływają na tempo rywali.</li><li>Stan opon kierowcy oraz rywali jest widoczny podczas wyścigu.</li><li>W pit lane działa ograniczenie prędkości do 80 km/h.</li><li>Podczas pit stopu można wybrać nowy komplet opon.</li><li>Oferty zespołów po sezonie zależą od pozycji w klasyfikacji, punktów, zwycięstw i podiów.</li></ul></div><button id="closeNews" style="width:100%;margin-top:14px">ROZUMIEM</button></div></div>
+<div id="tyreChoiceModal" class="modal"><div class="panel"><h2>🛞 WYBIERZ OPONY NA START</h2><p>Wybierz komplet, na którym rozpoczniesz wyścig.</p><div class="tyreChoices"><button type="button" data-start-tyre="soft">🔴 SOFT<br><span class="small">Najszybsze, szybkie zużycie</span></button><button type="button" data-start-tyre="medium" class="selected">🟡 MEDIUM<br><span class="small">Zrównoważone</span></button><button type="button" data-start-tyre="hard">⚪ HARD<br><span class="small">Wolniejsze, trwałe</span></button></div><button id="confirmStartTyre" style="width:100%;margin-top:14px">ZATWIERDŹ I PRZEJDŹ DO STARTU</button></div></div>
+<div id="pitModal" class="modal"><div class="panel"><h2>🏁 PIT STOP — WYBÓR OPON</h2><p>Wybierz nowy komplet. Postój trwa około 4 sekund.</p><button data-tyre="soft">🔴 SOFT — szybkie tempo, szybkie zużycie</button><button data-tyre="medium" class="secondary">🟡 MEDIUM — zrównoważone</button><button data-tyre="hard" class="secondary">⚪ HARD — wolniejsze, trwałe</button><p class="small" id="pitMessage">Bolid w alei serwisowej.</p></div></div><div id="game"></div>
+<div id="hud">
+ <div id="mpWorldTitle">WORLD BEST TIMES</div>
+ <div class="hudtop"><div class="hudbox" id="lap">OKR. 1/5</div><div class="hudbox" id="pos">POZ. 22/22</div><div class="hudbox" id="speed">0 km/h</div><button id="saveLapBtn" type="button">ZAPISZ OKRĄŻENIE</button></div>
+ <div id="status">PRZYGOTUJ SIĘ</div><div id="lapTimer">OKRĄŻENIE  00:00.000</div><div id="lapTiming"><div id="bestLapDisplay">YOUR BEST LAP TIME<span id="bestLapValue">--:--.---</span></div><div id="currentLapDisplay">CURRENT LAP<span id="currentLapValue">00:00.000</span></div></div><div id="tyreHud">OPONY: MEDIUM 100%</div><div id="startLights" aria-label="Sekwencja startowa"><span class="light"></span><span class="light"></span><span class="light"></span><span class="light"></span><span class="light"></span></div>
+ <div id="leaderboard"><strong>KLASYFIKACJA</strong><div id="lbrows"></div></div>
+ <button id="pause">Ⅱ</button>
+ <button id="cameraToggle" aria-label="Zmień kamerę" title="Zmień kamerę">📷</button><button id="pitStop">PIT STOP</button>
+ <div id="controls">
+  <div class="cluster"><button class="ctrl" data-control="left">◀</button><button class="ctrl" data-control="right">▶</button></div>
+  <div class="cluster"><button class="ctrl long brake" data-control="brake">HAMULEC</button><button class="ctrl long gas" data-control="gas">GAZ</button></div>
+ </div>
+</div>
+<div id="overlay"><div class="panel"><h2 id="ovtitle">Wyścig wstrzymany</h2><p id="ovtext">Możesz wrócić na tor.</p><div id="resultsWrap"><table id="resultsTable"><thead><tr><th>Poz.</th><th>Kierowca</th><th>Zespół</th><th>Strata</th></tr></thead><tbody id="resultsRows"></tbody></table></div><div class="grid"><button id="resume">Wznów</button><button id="restart" class="secondary">Od nowa</button></div><button id="back" class="secondary" style="width:100%;margin-top:10px">Menu główne</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+<script src="config.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,player,trackCurve,clock,raf,active=false,paused=false,career=false;
+let speed=0,steer=0,progress=0,lap=1,totalLaps=5,finished=false,offroad=0,elapsed=0,lapElapsed=0,bestLapTime=Infinity,ai=[],cameraMode='chase',controls={left:false,right:false,gas:false,brake:false};
+let playerDistance=0,playerLastT=.015,playerFinished=false,playerFinishTime=null;
+let playerName='Charles Leclercq',teamName='Scuderio Ferarro',trackName='Marina Coast Circuit';
+let sessionType='race',qualifyingDone=false,qualifyingGrid=[],playerGridRank=21,playerStartT=.015,pitBusy=false,pitUsed=false,pitRequested=false,pitDriving=false,pitServiceReady=false,pitRouteProgress=0,pitCurve=null,tyreType='medium',tyreWear=0,pitEntryT=.018;
+const rosters={
+ 'Scuderio Ferarro':['Charles Leclercq','Lewis Hamiltone'],
+ 'Mercodes':['George Russel','Kimi Antonellix'],
+ 'Red Ball':['Max Verstapen','Isack Hadjaro'],
+ 'Mecloren':['Lando Noris','Oscar Piastrix'],
+ 'Racing Balls':['Liam Lawsonn','Arvid Lindblom'],
+ 'Hess':['Esteban Oconne','Oliver Bearmane'],
+ 'Eston Marton':['Fernando Alonsi','Lance Strollan'],
+ 'Eudi F1':['Nico Hulkenberg','Gabriel Bortoletox'],
+ 'Weliams':['Alexander Albono','Carlos Sainzo'],
+ 'Elpine':['Pierre Gaslye','Franco Colapinto'],
+ 'Cadollac':['Sergio Perezo','Valtteri Bottaso']
+};
+const teamColors={
+ 'Scuderio Ferarro':0xd71920,'Mercodes':0xc8cdd2,'Red Ball':0x14264b,
+ 'Mecloren':0xff8000,'Racing Balls':0xe8e8e8,'Hess':0xf0f0f0,
+ 'Eston Marton':0x07543d,'Eudi F1':0xa9adb3,'Weliams':0x173b70,
+ 'Elpine':0xe66ba5,'Cadollac':0x171717
+};
+const teamSecondary={
+ 'Scuderio Ferarro':0xffd21f,'Mercodes':0x00aeb0,'Red Ball':0xe32636,
+ 'Mecloren':0x171717,'Racing Balls':0x14264b,'Hess':0x171717,
+ 'Eston Marton':0xc7d8ce,'Eudi F1':0xd71920,'Weliams':0x9db7df,
+ 'Elpine':0x1675d1,'Cadollac':0xb8bec7
+};
+const teamLabels={
+ 'Scuderio Ferarro':'FERRARO','Mercodes':'MERCODES','Red Ball':'RED BALL',
+ 'Mecloren':'MECLOREN','Racing Balls':'RACING BALLS','Hess':'HESS',
+ 'Eston Marton':'ESTON MARTON','Eudi F1':'EUDI F1','Weliams':'WELIAMS',
+ 'Elpine':'BWT','Cadollac':'CADOLLAC'
+};
+let allDrivers=Object.entries(rosters).flatMap(([team,drivers])=>drivers.map(name=>({team,name})));
+let careerActive=false,careerCategory='f1',careerSeason=1,careerRound=0,careerPlayerTeam='',careerPlayerName='',careerPoints={},careerTeamPoints={},careerWins={f1:0,f2:0},careerLastOffers=[],careerRoundWins=0,careerPodiums=0;
+let careerQualifyingDone=false,careerQualifyingSession=false;
+let careerCustomMode=false,careerReplaceDriver='';
+let careerDifficulty=50;
+const careerTracks=[['Marina Coast Circuit','Desert Crown GP','Emerald Forest Ring','Old Town Grand Prix','Mountain Apex Circuit','Baku City GP','Monaco Harbor GP','Silverstone Apex GP','Suzuka Dragon GP','Monza Speed GP'],['Marina Coast Circuit','Desert Crown GP','Emerald Forest Ring','Old Town Grand Prix','Mountain Apex Circuit']];
+const f1Points=[25,18,15,12,10,8,6,4,2,1],f2Points=[25,18,15,12,10,8,6,4,2,1];
+
+const f2Data={
+ 'Prema Corse':['Andrea Kosta','Rafael Minetti'], 'Invicta GPX':['Leon Varela','Tommy Hargreaves'], 'DAMS Orion':['Victor Moreau','Ethan Cole'],
+ 'Campos Nova':['Mateo Serrano','Niko Petrov'], 'Hitech Pulse':['Jasper Reid','Dario Conti'], 'MP Velocity':['Noah Laurent','Enzo Bianchi'],
+ 'ART Grand Prixx':['Theo Martin','Alexis Dubois'], 'Rodin Motorsportx':['Finn Walker','Milan Kovac'], 'Van Amersfoortx':['Luca De Santis','Oliver Grant'],
+ 'Trident Corse':['Marco Bellini','Sami Haddad'], 'AIX Racingx':['Adam Novak','Rui Costa']
+};
+const f2Colors=[0x263c73,0x263238,0xd9dce1,0x1473a8,0x182b48,0x252525,0xeeeeee,0x28633c,0x222b35,0x142a52,0x343434];
+const f2Accents=[0xffffff,0xe7bd32,0x151515,0xe5e5e5,0xffd21f,0xf2f2f2,0xe51e35,0xe9a12a,0xe32636,0x72b9dc,0xc9d2dc];
+const f2Names=Object.keys(f2Data);let currentCategory='f1',selectedMode='race',trainingMode=false;
+// Stała hierarchia osiągów zespołów: czołówka, środek stawki i tył stawki.
+const teamPace={
+ 'Mercodes':1.000,'Scuderio Ferarro':.992,'Red Ball':.986,'Mecloren':.978,
+ 'Racing Balls':.947,'Elpine':.943,'Hess':.940,'Eudi F1':.934,'Weliams':.928,
+ 'Eston Marton':.885,'Cadollac':.883
+};
+let aiLevel=50;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const tyreSpecs={soft:{label:'SOFT',wear:1.55,pace:1.035,grip:1.04},medium:{label:'MEDIUM',wear:1,pace:1,grip:1},hard:{label:'HARD',wear:.62,pace:.975,grip:.97}};
+function makeCar(color,carTeam=teamName){
+ const g=new THREE.Group();
+ const paint=new THREE.MeshStandardMaterial({color,metalness:.32,roughness:.42});
+ const carbon=new THREE.MeshStandardMaterial({color:0x151a21,metalness:.28,roughness:.58});
+ const rubber=new THREE.MeshStandardMaterial({color:0x101010,roughness:.94});
+ const rim=new THREE.MeshStandardMaterial({color:0x8e969f,metalness:.78,roughness:.3});
+ // Low central chassis and sculpted nose
+ const chassis=new THREE.Mesh(new THREE.BoxGeometry(1.28,.34,3.55),paint);chassis.position.set(0,.43,.05);g.add(chassis);
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.48,2.85,8),paint);nose.rotation.x=-Math.PI/2;nose.position.set(0,.48,-2.55);g.add(nose);
+ const cockpitBase=new THREE.Mesh(new THREE.BoxGeometry(.78,.28,1.05),carbon);cockpitBase.position.set(0,.67,-.28);g.add(cockpitBase);
+ const cockpit=new THREE.Mesh(new THREE.SphereGeometry(.43,20,14),new THREE.MeshStandardMaterial({color:0x101720,roughness:.18,metalness:.35}));
+ cockpit.scale.set(.82,.55,1.05);cockpit.position.set(0,.88,-.28);g.add(cockpit);
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),new THREE.MeshStandardMaterial({color:0xf0f0f0,roughness:.38}));helmet.position.set(0,.99,-.42);g.add(helmet);
+ // Helmet-camera reference and team-colour accents on the bodywork.
+ const accent=new THREE.MeshStandardMaterial({color:teamSecondary[carTeam]||0xffffff,metalness:.25,roughness:.5});
+ const stripe=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,2.7),accent);stripe.position.set(0,.62,-.25);g.add(stripe);
+ const sideMark=new THREE.Mesh(new THREE.BoxGeometry(.025,.16,1.05),accent);
+ for(const x of [-1.145,1.145]){const mark=sideMark.clone();mark.position.set(x,.52,.52);g.add(mark);}
+ // Halo is a protective arch around the cockpit.
+ const haloMat=new THREE.MeshStandardMaterial({color:0x171b20,metalness:.55,roughness:.32});
+ const haloBar=new THREE.Mesh(new THREE.TorusGeometry(.48,.045,8,28,Math.PI),haloMat);haloBar.rotation.z=Math.PI;haloBar.position.set(0,1.13,-.34);g.add(haloBar);
+ const haloLeg=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.36,8),haloMat);haloLeg.position.set(0,1.02,-.78);g.add(haloLeg);
+ // Sidepods and engine cover
+ for(const x of [-.83,.83]){
+  const pod=new THREE.Mesh(new THREE.BoxGeometry(.62,.42,1.8),paint);pod.position.set(x,.43,.52);g.add(pod);
+  const inlet=new THREE.Mesh(new THREE.BoxGeometry(.12,.2,.48),carbon);inlet.position.set(x*1.25,.57,-.05);g.add(inlet);
+ }
+ const engine=new THREE.Mesh(new THREE.ConeGeometry(.48,1.45,8),paint);engine.rotation.x=Math.PI/2;engine.position.set(0,.58,1.08);g.add(engine);
+ // Multi-element front wing, endplates and rear wing
+ for(let i=0;i<3;i++){const flap=new THREE.Mesh(new THREE.BoxGeometry(2.85-i*.12,.075,.22),carbon);flap.position.set(0,.22+i*.075,-3.35+i*.16);g.add(flap);}
+ for(const x of [-1.38,1.38]){const plate=new THREE.Mesh(new THREE.BoxGeometry(.08,.38,.72),carbon);plate.position.set(x,.36,-3.28);g.add(plate);}
+ const rearMain=new THREE.Mesh(new THREE.BoxGeometry(2.45,.12,.48),carbon);rearMain.position.set(0,.78,1.95);g.add(rearMain);
+ const rearTop=new THREE.Mesh(new THREE.BoxGeometry(2.25,.1,.38),paint);rearTop.position.set(0,1.35,1.9);g.add(rearTop);
+ for(const x of [-1.12,1.12]){const end=new THREE.Mesh(new THREE.BoxGeometry(.09,.72,.48),carbon);end.position.set(x,1.05,1.9);g.add(end);}
+ // Team wordmark as a small sidepod decal.
+ const decalCanvas=document.createElement('canvas');decalCanvas.width=512;decalCanvas.height=128;
+ const ctx=decalCanvas.getContext('2d');ctx.clearRect(0,0,512,128);ctx.fillStyle=(carTeam==='Hess'||carTeam==='Cadollac')?'#111':'#fff';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(teamLabels[carTeam]||carTeam.toUpperCase(),256,64);
+ const decalTex=new THREE.CanvasTexture(decalCanvas);const decalMat=new THREE.MeshBasicMaterial({map:decalTex,transparent:true,side:THREE.DoubleSide,depthWrite:false});
+ for(const x of [-1.15,1.15]){const decal=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.26),decalMat);decal.position.set(x,.61,.55);decal.rotation.y=x<0?-Math.PI/2:Math.PI/2;g.add(decal);}
+
+ for(const x of [-.98,.98])for(const z of [-1.82,1.58]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.34,24),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.43,z);g.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.355,20),rim);hub.rotation.z=Math.PI/2;hub.position.set(x*1.01,.43,z);g.add(hub);
+ }
+ // Suspension links and halo
+ function link(a,b,r=.035){const d=new THREE.Vector3().subVectors(b,a);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),carbon);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(m);}
+ for(const x of [-1,1])for(const z of [-1.82,1.58]){
+  link(new THREE.Vector3(x*.48,.46,z-.18),new THREE.Vector3(x*.98,.43,z),.027);
+  link(new THREE.Vector3(x*.48,.52,z+.2),new THREE.Vector3(x*.98,.43,z),.027);
+ }
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(.38,.045,8,24,Math.PI),carbon);halo.rotation.z=Math.PI;halo.position.set(0,1.12,-.28);g.add(halo);
+ return g;
+}
+function makeTrack(){
+ const presets=[
+ [[0,0],[32,0],[57,8],[66,28],[48,49],[18,54],[-8,47],[-38,50],[-56,30],[-45,8],[-18,-8]],
+ [[0,0],[26,-10],[52,-6],[65,13],[58,39],[35,54],[2,50],[-28,43],[-48,22],[-43,-5],[-18,-24]],
+ [[0,0],[20,-12],[42,-4],[46,17],[31,32],[44,49],[20,59],[-5,48],[-29,54],[-48,34],[-36,10],[-18,-9]],
+ [[0,0],[28,0],[42,12],[42,32],[22,36],[22,54],[-5,54],[-28,40],[-28,20],[-48,8],[-36,-12],[-10,-18]],
+ [[0,0],[18,-16],[46,-20],[62,-2],[51,22],[30,35],[35,58],[8,65],[-18,48],[-42,38],[-52,12],[-28,-8]],
+ // Baku City GP: długa nadmorska prosta, ciasna sekcja starego miasta i nawroty.
+ [[-58,-28],[-12,-28],[42,-28],[66,-25],[70,-12],[56,-5],[48,8],[42,26],[28,38],[18,30],[24,12],[8,5],[-8,10],[-18,25],[-34,28],[-42,14],[-30,2],[-38,-10],[-58,-12],[-66,-20]],
+ // Monaco Harbor GP: krótki, ciasny uliczny układ z nawrotem i szykaną.
+ [[-34,-10],[-12,-16],[12,-16],[31,-10],[34,0],[18,8],[8,3],[2,14],[14,27],[2,34],[-12,26],[-22,13],[-38,16],[-48,4],[-42,-5]],
+ // Silverstone Apex GP: szybki, płynny układ z długimi łukami.
+ [[-55,-5],[-38,-25],[-8,-32],[22,-26],[50,-12],[58,8],[45,27],[18,32],[-8,24],[-30,35],[-52,22],[-62,5]],
+ // Suzuka Dragon GP: układ ósemkowy z esami i nawrotem.
+ [[-50,-20],[-28,-30],[-5,-22],[10,-5],[28,-15],[48,-8],[55,10],[38,20],[18,12],[2,26],[-15,38],[-35,28],[-48,10],[-28,0],[-10,8],[8,2],[28,8]],
+ // Monza Speed GP: długie proste, ostre szykany i szybkie łuki.
+ [[-62,-18],[-18,-18],[38,-18],[58,-14],[50,-4],[38,0],[58,14],[48,25],[24,20],[10,12],[-12,12],[-28,22],[-52,18],[-60,7],[-42,0],[-62,-8]]
+ ];
+ // Enlarged circuit layouts while keeping each circuit's own corner character.
+ const SCALE=4.15, ROAD=8.2;
+ const pts=presets[Number($('track').value)].map(p=>new THREE.Vector3(p[0]*SCALE,0,p[1]*SCALE));
+ trackCurve=new THREE.CatmullRomCurve3(pts,true,'catmullrom',.22);
+ const points=trackCurve.getPoints(680);
+ const verts=[],idx=[];
+ for(let i=0;i<points.length;i++){
+  const t=i/(points.length-1),p=trackCurve.getPointAt(t),tan=trackCurve.getTangentAt(t),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();
+  verts.push(p.x+side.x*ROAD,0,p.z+side.z*ROAD,p.x-side.x*ROAD,0,p.z-side.z*ROAD);
+  if(i<points.length-1){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+ }
+ const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));rg.setIndex(idx);rg.computeVertexNormals();
+ const asphalt=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0x292d32,side:THREE.DoubleSide,roughness:1}));asphalt.position.y=.05;scene.add(asphalt);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),new THREE.MeshStandardMaterial({color:0x28633c}));
+ ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
+ const kerbRed=new THREE.MeshStandardMaterial({color:0xd52b38,roughness:.82});
+ const kerbWhite=new THREE.MeshStandardMaterial({color:0xe9e9e9,roughness:.82});
+ const barrierA=new THREE.MeshStandardMaterial({color:0xbfc7cf,metalness:.48,roughness:.5});
+ const barrierB=new THREE.MeshStandardMaterial({color:0x303943,metalness:.25,roughness:.7});
+ for(let i=0;i<420;i++){
+  const t=i/420,p=trackCurve.getPointAt(t),tan=trackCurve.getTangentAt(t),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();
+  const angle=Math.atan2(tan.x,tan.z);
+  for(const sign of [-1,1]){
+   const curb=new THREE.Mesh(new THREE.BoxGeometry(1.05,.17,1.2),i%2?kerbWhite:kerbRed);
+   curb.position.set(p.x+side.x*(ROAD+.35)*sign,.16,p.z+side.z*(ROAD+.35)*sign);curb.rotation.y=angle;scene.add(curb);
+   // Gravel trap beyond selected kerbs; it slows the car progressively rather than instantly.
+   if((Math.floor(i/35)+Number($('track').value))%3!==1){
+    const gravel=new THREE.Mesh(new THREE.BoxGeometry(3.9,.035,1.25),new THREE.MeshStandardMaterial({color:0x9a896c,roughness:1}));
+    gravel.position.set(p.x+side.x*(ROAD+2.35)*sign,-.015,p.z+side.z*(ROAD+2.35)*sign);gravel.rotation.y=angle;scene.add(gravel);
+   }
+   // Barriers are intentionally absent on some sections and sides.
+   const pitApproach=(t>.90||t<.12);const wallSection=!pitApproach && ((Math.floor(i/42)+Number($('track').value))%4!==1) && (sign===1 || Math.floor(i/70)%2===0);
+   if(i%2===0 && wallSection){
+    const wall=new THREE.Mesh(new THREE.BoxGeometry(.62,1.35,2.9),i%4===0?barrierA:barrierB);
+    wall.position.set(p.x+side.x*(ROAD+5.0)*sign,.62,p.z+side.z*(ROAD+5.0)*sign);wall.rotation.y=angle;scene.add(wall);
+   }
+  }
+ }
+ // Connected pit lane: a proper entry, parallel service road and separate exit.
+ const sideAt=t=>{const d=trackCurve.getTangentAt((t+1)%1);return new THREE.Vector3(-d.z,0,d.x).normalize()};
+ const lanePoint=t=>trackCurve.getPointAt(t).addScaledVector(sideAt(t),16.8);
+ pitCurve=new THREE.CatmullRomCurve3([
+  trackCurve.getPointAt(.94),lanePoint(.002),lanePoint(.077),trackCurve.getPointAt(.09)
+ ],false,'catmullrom',.12);
+ const pitVerts=[],pitIdx=[],pitSamples=180;
+ for(let i=0;i<=pitSamples;i++){
+  const q=pitCurve.getPointAt(i/pitSamples),d=pitCurve.getTangentAt(i/pitSamples),side=new THREE.Vector3(-d.z,0,d.x).normalize();
+  pitVerts.push(q.x+side.x*4.2,.075,q.z+side.z*4.2,q.x-side.x*4.2,.075,q.z-side.z*4.2);
+  if(i<pitSamples){const a=i*2;pitIdx.push(a,a+1,a+2,a+1,a+3,a+2);}
+ }
+ const pitGeo=new THREE.BufferGeometry();pitGeo.setAttribute('position',new THREE.Float32BufferAttribute(pitVerts,3));pitGeo.setIndex(pitIdx);pitGeo.computeVertexNormals();
+ scene.add(new THREE.Mesh(pitGeo,new THREE.MeshStandardMaterial({color:0x343a42,side:THREE.DoubleSide,roughness:1})));
+ // Pit entry/exit guide lines and five clearly visible team service boxes.
+ const pitMarkMat=new THREE.MeshStandardMaterial({color:0xf2f2f2});
+ const garageTeams=Object.keys(rosters),selectedGarage=Math.max(0,garageTeams.indexOf(teamName));
+ garageTeams.forEach((team,i)=>{const t=clamp(.50+(i-selectedGarage)*.032,.30,.70),q=pitCurve.getPointAt(t),d=pitCurve.getTangentAt(t);const chosen=team===teamName;const box=new THREE.Mesh(new THREE.BoxGeometry(3.2,.10,4.2),new THREE.MeshStandardMaterial({color:chosen?0x19d66b:0x34404b,emissive:chosen?0x087a35:0x000000,emissiveIntensity:chosen?1.15:0}));box.position.set(q.x,.14,q.z);box.rotation.y=Math.atan2(d.x,d.z);scene.add(box);if(chosen){const marker=new THREE.Mesh(new THREE.BoxGeometry(3.5,.035,4.5),new THREE.MeshBasicMaterial({color:0x35ff86,transparent:true,opacity:.35}));marker.position.set(q.x,.20,q.z);marker.rotation.y=Math.atan2(d.x,d.z);scene.add(marker);}});
+ const start=trackCurve.getPointAt(0),tan=trackCurve.getTangentAt(0);
+ const line=new THREE.Mesh(new THREE.BoxGeometry(ROAD*2,.05,.9),new THREE.MeshStandardMaterial({color:0xffffff}));line.position.set(start.x,.16,start.z);line.rotation.y=Math.atan2(tan.x,tan.z);scene.add(line);
+}
+function init(){
+ $('game').innerHTML='';scene=new THREE.Scene();scene.background=new THREE.Color(0x87b7d8);scene.fog=new THREE.Fog(0x87b7d8,100,260);
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;$('game').appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x456044,2));
+ const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-40,80,30);scene.add(sun);
+ makeTrack();
+ playerGridRank=(sessionType==='race'&&qualifyingDone)?Math.max(0,qualifyingGrid.findIndex(x=>x.isPlayer)):allDrivers.findIndex(d=>d.name===playerName&&d.team===teamName);if(playerGridRank<0)playerGridRank=21;
+ playerStartT=(.09-playerGridRank*.0032+1)%1;
+ const start=trackCurve.getPointAt(playerStartT),tan=trackCurve.getTangentAt(playerStartT);
+ player=makeCar(teamColors[teamName]||0xe32935,teamName);player.position.copy(start);player.position.y=.22;player.rotation.y=Math.atan2(-tan.x,-tan.z);scene.add(player);
+ ai=[];const rivals=trainingMode?[]:allDrivers.filter(d=>d.name!==playerName);
+ // Wyższy poziom AI podnosi tempo, a ocena zespołu utrzymuje realistyczną hierarchię stawki.
+ const difficultyFactor=.72+(aiLevel/100)*.65;
+ for(let i=0;i<rivals.length;i++){
+  const rival=rivals[i],driverForm=.985+Math.random()*.03;
+  const gridIndex=(sessionType==='race'&&qualifyingDone&&qualifyingGrid.length)?qualifyingGrid.findIndex(x=>x.name===rival.name):allDrivers.findIndex(x=>x.name===rival.name&&x.team===rival.team);
+  const slot=Math.max(0,gridIndex);
+  const base=(.00034+Math.random()*.000035)*difficultyFactor*(teamPace[rival.team]||.93)*driverForm;
+  let car=makeCar(teamColors[rival.team],rival.team),t=(.09-slot*.0032+1)%1;
+  let p=trackCurve.getPointAt(t),d=trackCurve.getTangentAt(t);
+  car.position.set(p.x,.22,p.z);car.rotation.y=Math.atan2(-d.x,-d.z);scene.add(car);
+  const initialDistance=(22-slot)*.00001;
+  const gridLane=(slot%2===0?1.65:-1.65);const gridSide=new THREE.Vector3(-d.z,0,d.x).normalize();car.position.addScaledVector(gridSide,gridLane);
+  const aiTyreType=['soft','medium','hard'][Math.floor(Math.random()*3)];
+  ai.push({mesh:car,t,name:rival.name,team:rival.team,speed:base,base,raceDistance:initialDistance,lane:gridLane,targetLane:gridLane,finishTime:null,gridIndex:slot,currentSpeed:0,accelRate:base*.30,tyreType:aiTyreType,tyreWear:0});
+ }
+ clock=new THREE.Clock();progress=0;lap=1;speed=0;steer=0;elapsed=0;finished=false;offroad=0;active=false;paused=false;
+ playerDistance=(22-playerGridRank)*.00001;playerLastT=playerStartT;progress=playerStartT;playerFinished=false;playerFinishTime=null;
+ const playerSide=new THREE.Vector3(-tan.z,0,tan.x).normalize();player.position.addScaledVector(playerSide,playerGridRank%2===0?-1.65:1.65);
+ $('lap').textContent=trainingMode?'OKR. 1':`OKR. 1/${totalLaps}`;$('pos').textContent='POZ. 22/22';$('status').textContent='USTAWIENIE NA POLACH STARTOWYCH';$('speed').textContent='0 km/h';
+}
+function nearestT(pos){let best=0,dist=1e9;for(let i=0;i<=300;i++){let t=i/300,p=trackCurve.getPointAt(t),d=p.distanceToSquared(pos);if(d<dist){dist=d;best=t}}return {t:best,d:Math.sqrt(dist)}}
+function formatLapTime(t){const m=Math.floor(t/60),sec=(t%60).toFixed(3).padStart(6,'0');return `${String(m).padStart(2,'0')}:${sec}`}
+function refreshLapHud(){if(!$('lapTiming'))return;$('bestLapValue').textContent=Number.isFinite(bestLapTime)?formatLapTime(bestLapTime):'--:--.---';$('currentLapValue').textContent=formatLapTime(lapElapsed)}
+function update(dt){
+ if(!active||paused){if(renderer&&scene&&camera)renderer.render(scene,camera);return;}
+ elapsed+=dt;lapElapsed+=dt;$('lapTiming').style.display='block';refreshLapHud();
+ if(pitDriving){
+  if(active&&!paused&&!pitServiceReady&&pitRouteProgress<.50){
+   speed=Math.min(80/3.6,Math.max(10,Math.min(speed,80/3.6)));pitRouteProgress+=speed*dt/Math.max(1,pitCurve.getLength());
+   if(pitRouteProgress>=.50){pitRouteProgress=.50;speed=0;pitServiceReady=true;pitBusy=true;active=false;$('status').textContent='PIT BOX — WYBIERZ OPONY';$('pitMessage').textContent='Bolid zatrzymał się w wyznaczonym stanowisku. Limit alei: 80 km/h.';$('pitModal').style.display='flex';}
+   const q=pitCurve.getPointAt(Math.min(pitRouteProgress,.50)),d=pitCurve.getTangentAt(Math.min(pitRouteProgress,.50));player.position.set(q.x,.22,q.z);player.rotation.y=Math.atan2(-d.x,-d.z);
+  }
+  if(pitDriving&&pitRouteProgress>.50){speed=Math.min(speed,80/3.6);pitRouteProgress+=Math.max(8,Math.min(speed,80/3.6))*dt/Math.max(1,pitCurve.getLength());const q=pitCurve.getPointAt(Math.min(pitRouteProgress,1)),d=pitCurve.getTangentAt(Math.min(pitRouteProgress,1));player.position.set(q.x,.22,q.z);player.rotation.y=Math.atan2(-d.x,-d.z);if(pitRouteProgress>=1){pitDriving=false;pitBusy=false;pitUsed=true;pitRequested=false;pitServiceReady=false;speed=18;playerLastT=.09;progress=.09;player.position.copy(trackCurve.getPointAt(.09)).setY(.22);$('pitStop').disabled=true;$('pitStop').textContent='PIT STOP OK';$('status').textContent='WYJAZD Z PIT LANE';}}
+  const fwd=new THREE.Vector3(-Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y));const camOff=new THREE.Vector3(0,5.2,11.5).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);camera.position.lerp(player.position.clone().add(camOff),Math.min(1,dt*4));camera.lookAt(player.position.clone().add(new THREE.Vector3(0,1,0)).addScaledVector(fwd,5));$('speed').textContent=Math.round(speed*3.6)+' km/h';renderer.render(scene,camera);return;
+ }
+ const playerTeamFactor=teamPace[teamName]||.93;
+ let gravelDepth=0;
+ let forward=new THREE.Vector3(-Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y));
+ if(!playerFinished){
+  const tyre=tyreSpecs[tyreType];const wearFactor=1-tyreWear*(careerActive?.28:.18);const accel=controls.gas?27*playerTeamFactor*tyre.pace*wearFactor:0,brake=controls.brake?42:0;
+  speed+=accel*dt;speed-=brake*dt;speed-=speed*(controls.gas?.22:.72)*dt;
+  speed=clamp(speed,0,92*playerTeamFactor*tyre.pace*wearFactor);
+  const maxSteer=.92*(.42+speed/115);let target=(controls.right?1:0)-(controls.left?1:0);steer+=(target-steer)*Math.min(1,dt*5.2);
+  const near=nearestT(player.position),tan=trackCurve.getTangentAt(near.t);
+  offroad=near.d>8.7?1:0;
+  gravelDepth=Math.max(0,near.d-8.2);
+  const grip=(offroad?Math.max(.58,1-gravelDepth*.035):1)*tyre.grip*(1-tyreWear*(careerActive?.45:.30));
+  const steeringAuthority=.9+Math.min(speed,75)/120;
+  const brakeSteerFactor=controls.brake?.92:1;
+  player.rotation.y-=steer*maxSteer*dt*steeringAuthority*grip*brakeSteerFactor;
+  forward=new THREE.Vector3(-Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y));
+  player.position.addScaledVector(forward,speed*dt*.36);
+  if(gravelDepth>0){const gravelDrag=Math.min(.48,gravelDepth*.055);speed=Math.max(0,speed-(4+gravelDrag*30)*dt);}
+  const now=nearestT(player.position),center=trackCurve.getPointAt(now.t),direction=trackCurve.getTangentAt(now.t);
+  const roadSide=new THREE.Vector3(-direction.z,0,direction.x).normalize();
+  const lateral=player.position.clone().sub(center).dot(roadSide);
+  const safeLateral=clamp(lateral,-13.5,13.5);
+  const pitEntryCorridor=(now.t>.90||now.t<.12)&&lateral>11.8;
+  if(Math.abs(lateral)>12.35&&!pitEntryCorridor){
+   const sign=Math.sign(lateral)||1;
+   player.position.copy(center).addScaledVector(roadSide,sign*12.25);
+   // Gentle rebound: deflect heading slightly away from the barrier without stopping the car.
+   player.rotation.y+=sign*.10;
+   speed=Math.max(0,speed*.94);
+  }
+  if(Math.abs(lateral)>13.5&&!pitEntryCorridor){player.position.copy(center).addScaledVector(roadSide,safeLateral);} 
+ }
+ const current=nearestT(player.position).t;
+ if(!playerFinished){
+  let playerDelta=current-playerLastT;if(playerDelta<-.5)playerDelta+=1;else if(playerDelta<0)playerDelta=0;
+  playerDistance+=playerDelta;playerLastT=current;
+  // Tire wear is based on actual driving time and speed, not tiny normalized track-progress deltas.
+  const wearRate=careerActive?1.20:1.0;tyreWear=clamp(tyreWear+Math.max(speed,5)*dt*.000060*tyreSpecs[tyreType].wear*wearRate,0,.98);
+  const tyrePercent=Math.round((1-tyreWear)*100);$('tyreHud').textContent=`OPONY: ${tyreSpecs[tyreType].label} ${tyrePercent}%`;$('tyreHud').style.borderColor=tyrePercent<25?'#ff4242':(tyrePercent<50?'#ffb02e':'#ffffff30');$('tyreHud').style.color=tyrePercent<25?'#ff7777':'#ffffff';
+  if(progress>.85&&current<.15){const completedLap=lapElapsed;if(completedLap>1&&completedLap<bestLapTime)bestLapTime=completedLap;lapElapsed=0;lap++;refreshLapHud();if(lap>totalLaps){$('lap').textContent=`OKR. ${totalLaps}/${totalLaps}`;playerFinished=true;playerFinishTime=elapsed;speed=0;$('status').textContent='META — CZEKAMY NA POZOSTAŁYCH KIEROWCÓW';if(sessionType==='qualifying')finish();}else{$('lap').textContent=`OKR. ${lap}/${totalLaps}`}}
+  progress=current;
+ }
+ // AI szuka miejsca do wyprzedzania: zmienia linię jazdy i dostaje niewielki impuls przy ataku.
+ const traffic=[{raceDistance:playerDistance,speedMps:Math.max(1,speed*.36),isPlayer:true},...ai.map(a=>({raceDistance:a.raceDistance,speedMps:a.currentSpeed*60*trackCurve.getLength(),car:a}))];
+ ai.forEach(a=>{
+  if(a.finishTime!==null)return;
+  const ahead=traffic.filter(x=>x.car!==a && x.raceDistance>a.raceDistance+.0005).sort((x,y)=>x.raceDistance-y.raceDistance)[0];
+  const gap=ahead?ahead.raceDistance-a.raceDistance:Infinity;
+  if(ahead&&gap<.026&&a.speed*60*trackCurve.getLength()>ahead.speedMps*1.015){a.targetLane=(a.gridIndex%2===0?2.35:-2.35);}else if(!ahead||gap>.05){a.targetLane=0;}
+  a.lane+=(a.targetLane-a.lane)*Math.min(1,dt*1.8);
+  const aiTyre=tyreSpecs[a.tyreType]||tyreSpecs.medium;
+  const aiSpeedMps=Math.max(0,a.currentSpeed*60*trackCurve.getLength());
+  a.tyreWear=clamp((a.tyreWear||0)+Math.max(aiSpeedMps,5)*dt*.000060*aiTyre.wear,0,.98);
+  const aiWearFactor=1-a.tyreWear*.30;
+  const targetSpeed=a.speed*aiTyre.pace*aiWearFactor*(a.targetLane!==0?1.035:1);
+  a.currentSpeed=Math.min(targetSpeed,a.currentSpeed+a.accelRate*dt*aiWearFactor);
+  const delta=a.currentSpeed*dt*60;a.raceDistance+=delta;a.t=(a.t+delta)%1;
+  if(a.raceDistance>=totalLaps)a.finishTime=elapsed;
+  const q=trackCurve.getPointAt(a.t),d=trackCurve.getTangentAt(a.t),side=new THREE.Vector3(-d.z,0,d.x).normalize();
+  a.mesh.position.set(q.x+side.x*a.lane,.22,q.z+side.z*a.lane);a.mesh.rotation.y=Math.atan2(-d.x,-d.z);
+ });
+ if(playerFinished&&sessionType==='race'&&ai.every(a=>a.finishTime!==null)){finish();return;}
+ const standings=[{name:playerName,raceDistance:playerDistance,isPlayer:true},...ai.map(a=>({name:a.name,raceDistance:a.raceDistance,isPlayer:false,car:a}))];
+ standings.sort((a,b)=>b.raceDistance-a.raceDistance || (a.isPlayer?-1:(b.isPlayer?1:0)));
+ const playerIndex=standings.findIndex(x=>x.isPlayer),rank=playerIndex+1;
+ $('pos').textContent=mpWorldBestLapsMode?'WORLD BEST TIMES':(trainingMode?'TRENING':`POZ. ${rank}/${standings.length}`);
+ const from=Math.max(0,Math.min(playerIndex-2,standings.length-5));
+ $('lbrows').innerHTML=standings.slice(from,from+5).map((x,i)=>{const pct=x.isPlayer?Math.round((1-tyreWear)*100):Math.round((1-(x.car?.tyreWear||0))*100);const compound=x.isPlayer?tyreSpecs[tyreType].label:(tyreSpecs[x.car?.tyreType||'medium']?.label||'MED');const cls=pct<25?'danger':(pct<50?'warn':'');return `<div class="lbrow ${x.isPlayer?'me':''}"><span>${from+i+1}. ${x.name}</span><span class="lbtyre ${cls}">${compound} ${pct}%</span></div>`}).join('');
+ $('speed').textContent=Math.round(speed*3.6)+' km/h';
+ $('status').textContent=trainingMode?'TRENING — JEDŹ SWOIM TEMPEM':(playerFinished?'META — CZEKAMY NA POZOSTAŁYCH KIEROWCÓW':(gravelDepth>0?'ŻWIR — STOPNIOWE WYTRACANIE PRĘDKOŚCI':(offroad?'POZA TOREM — MNIEJSZA PRZYCZEPNOŚĆ':(speed>70?'DOBRE TEMPO':'WYŚCIG TRWA'))));
+ if(cameraMode==='chase'){
+  const camOffset=new THREE.Vector3(0,5.2,11.5).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
+  const desired=player.position.clone().add(camOffset);camera.position.lerp(desired,Math.min(1,dt*4));
+  camera.lookAt(player.position.clone().add(new THREE.Vector3(0,1.1,0)).addScaledVector(forward,5));
+ }else if(cameraMode==='onboard'){
+  const eye=player.position.clone().add(new THREE.Vector3(0,1.02,0)).addScaledVector(forward,.48);
+  const target=eye.clone().addScaledVector(forward,35).add(new THREE.Vector3(0,.15,0));
+  camera.position.lerp(eye,Math.min(1,dt*12));camera.lookAt(target);
+ }else{
+  // Helmet-top camera: slightly elevated first-person angle, similar in spirit to modern F1 helmet cameras.
+  const eye=player.position.clone().add(new THREE.Vector3(0,1.42,0)).addScaledVector(forward,-.12);
+  const target=eye.clone().addScaledVector(forward,42).add(new THREE.Vector3(0,-.08,0));
+  camera.position.lerp(eye,Math.min(1,dt*14));camera.lookAt(target);
+ }
+ renderer.render(scene,camera);
+}
+function finish(){
+ if(finished)return;finished=true;active=false;paused=true;$('resume').style.display='none';
+ $('resultsWrap').style.display='none';
+ if(sessionType==='qualifying'){
+  const simulated=allDrivers.filter(d=>!(d.name===playerName&&d.team===teamName)).map(d=>({name:d.name,team:d.team,time:58/(teamPace[d.team]||.93)+(Math.random()-.5)*1.25,isPlayer:false}));
+  qualifyingGrid=[...simulated,{name:playerName,team:teamName,time:elapsed,isPlayer:true}].sort((a,b)=>a.time-b.time);
+  const myQuali=qualifyingGrid.findIndex(x=>x.isPlayer)+1;
+  $('ovtitle').textContent='⏱️ Kwalifikacje zakończone!';$('ovtext').textContent=`${playerName}: P${myQuali} — ${elapsed.toFixed(1)} s. Twoja pozycja zostanie przeniesiona na start wyścigu.`;
+  $('restart').style.display='none';qualifyingDone=true;
+  if(careerQualifyingSession){careerQualifyingDone=true;$('ovtext').textContent+=' Wracaj do kariery — wynik kwalifikacji ustawi Cię na starcie wyścigu.';$('back').textContent='Wróć do kariery';$('back').onclick=()=>{$('overlay').style.display='none';$('hud').style.display='none';$('lapTimer').style.display='none';$('lapTiming').style.display='none';$('game').style.display='none';$('menu').style.display='block';$('careerMenu').style.display='block';renderCareerDashboard();};}
+  else{$('back').textContent='Rozpocznij wyścig';$('back').onclick=()=>{$('overlay').style.display='none';$('hud').style.display='none';$('lapTimer').style.display='none';$('lapTiming').style.display='none';$('game').style.display='none';sessionType='race';qualifyingDone=true;$('menu').style.display='block';$('tyreChoiceModal').style.display='flex';};}
+  careerQualifyingSession=false;
+ }else{
+  const results=[{name:playerName,team:teamName,finishTime:playerFinishTime??elapsed,isPlayer:true},...ai.map(a=>({name:a.name,team:a.team,finishTime:a.finishTime??elapsed,isPlayer:false}))].sort((a,b)=>a.finishTime-b.finishTime);
+  $('ovtitle').textContent='🏆 Klasyfikacja końcowa';
+  const winner=results[0];$('ovtext').textContent=`Zwycięzca: ${winner.name} (${winner.team})`;
+  $('resultsRows').innerHTML=results.map((r,i)=>{
+   const gap=i===0?'-':`+${(r.finishTime-results[i-1].finishTime).toFixed(3)} s`;
+   return `<tr class="${r.isPlayer?'me':''}"><td>${i+1}</td><td>${r.name}${r.isPlayer?' (TY)':''}</td><td>${r.team}</td><td>${gap}</td></tr>`;
+  }).join('');
+  $('resultsWrap').style.display='block';$('restart').style.display=careerActive?'none':'block';if(careerActive){recordCareerResult(results);$('back').textContent='Wróć do kariery';$('back').onclick=()=>{ $('overlay').style.display='none';$('game').style.display='none';$('hud').style.display='none';$('lapTiming').style.display='none';$('menu').style.display='block';$('careerMenu').style.display='block';renderCareerDashboard();};}else{$('back').textContent='Menu główne';$('back').onclick=goMenu;}
+ }
+ $('overlay').style.display='flex';
+}
+function careerInit(category){aiLevel=careerDifficulty;careerActive=true;careerQualifyingDone=false;careerQualifyingSession=false;careerCategory=category;currentCategory=category;applyCategory(category);careerSeason=1;careerRound=0;careerPlayerTeam='';careerPlayerName='';careerCustomMode=false;careerReplaceDriver='';careerPoints={};careerTeamPoints={};careerWins={f1:0,f2:0};careerLastOffers=[];careerRoundWins=0;careerPodiums=0;$('careerCustomForm').style.display='none';$('careerDriverHeading').textContent='Wybierz kierowcę';careerStartTeamPicker();}
+function careerStartTeamPicker(){ $('careerChoose').style.display='none';$('careerDashboard').style.display='none';$('careerOffers').style.display='none';$('careerTeamPick').style.display='block';const holder=$('careerTeamChoices');holder.innerHTML='';Object.keys(rosters).sort((a,b)=>(teamPace[b]||.9)-(teamPace[a]||.9)).forEach((team,i)=>{const b=document.createElement('button');b.className='team-choice'+(i?' secondary':'');b.textContent=team;b.onclick=()=>{careerPlayerTeam=team;$('careerChosenTeam').textContent=team;careerReplaceDriver=rosters[team][0];if(!careerCustomMode)careerPlayerName=careerReplaceDriver;const dh=$('careerDriverChoices');dh.innerHTML='';rosters[team].forEach((name,j)=>{const d=document.createElement('button');d.className='driver-choice'+(j?' secondary':'');d.textContent=name;d.onclick=()=>{careerReplaceDriver=name;if(!careerCustomMode)careerPlayerName=name;[...dh.children].forEach(x=>{x.classList.toggle('selected',x.textContent===name);x.classList.toggle('secondary',x.textContent!==name)});};dh.appendChild(d)});[...holder.children].forEach(x=>{x.classList.toggle('selected',x.textContent===team);x.classList.toggle('secondary',x.textContent!==team)});[...dh.children].forEach((x,j)=>x.classList.toggle('selected',j===0));};holder.appendChild(b)});holder.firstChild?.click();}
+function careerCreateStandings(){careerPoints={};careerTeamPoints={};allDrivers.forEach(d=>careerPoints[d.name+'|'+d.team]=0);Object.keys(rosters).forEach(t=>careerTeamPoints[t]=0);}
+function careerSchedule(){return careerTracks[careerCategory==='f1'?0:1]}
+function careerFormatTable(rows,headers){return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function renderCareerDashboard(){if(!careerActive)return;$('careerTeamPick').style.display='none';$('careerChoose').style.display='none';$('careerDashboard').style.display='block';$('careerSeasonTitle').textContent=`SEZON ${careerSeason} • ${careerCategory.toUpperCase()}`;const schedule=careerSchedule();$('careerCurrentRace').textContent=careerRound<schedule.length?'Obecny wyścig: '+schedule[careerRound]:'Obecny wyścig: sezon zakończony';$('careerNextRace').textContent=careerRound+1<schedule.length?'Następny wyścig: '+schedule[careerRound+1]:'Następny wyścig: brak — finał sezonu';$('careerMySeat').textContent=`Twój kierowca: ${careerPlayerName} • ${careerPlayerTeam}`;$('careerDifficultySummary').textContent=`Poziom trudności kariery: ${careerDifficulty}/100`;$('careerStartCurrent').disabled=careerRound>=schedule.length;$('careerStartCurrent').textContent=careerRound>=schedule.length?'SEZON ZAKOŃCZONY':(careerQualifyingDone?'🏁 ROZPOCZNIJ WYŚCIG':'🏁 ROZPOCZNIJ OBECNY WYŚCIG');
+ const drivers=allDrivers.map(d=>({name:d.name,team:d.team,pts:careerPoints[d.name+'|'+d.team]||0})).sort((a,b)=>b.pts-a.pts);$('careerDriversTable').innerHTML=careerFormatTable(drivers.map((d,i)=>[i+1,d.name,d.team,d.pts]),['Poz.','Kierowca','Zespół','Pkt']);
+ const teams=Object.keys(rosters).map(t=>({team:t,pts:careerTeamPoints[t]||0})).sort((a,b)=>b.pts-a.pts);$('careerTeamsTable').innerHTML=careerFormatTable(teams.map((t,i)=>[i+1,t.team,t.pts]),['Poz.','Konstruktor','Pkt']);
+ $('careerStatsTable').innerHTML=careerFormatTable([[careerPlayerName,careerWins.f1,careerWins.f2]],['Kierowca','Mistrzostwa F1','Mistrzostwa F2']);
+ $('careerCalendar').innerHTML=schedule.map((t,i)=>`<div class="careerTrack"><span>${i+1}. ${t}${i<careerRound?' ✓':''}</span><button ${i===careerRound?'':'disabled'} data-career-round="${i}">START</button></div>`).join('');$('careerCalendar').querySelectorAll('[data-career-round]').forEach(b=>b.onclick=()=>careerStartRace(Number(b.dataset.careerRound)));
+ $('careerOffers').style.display=careerRound>=schedule.length?'block':'none';if(careerRound>=schedule.length)renderCareerOffers();}
+function careerPrepareRound(){const track=careerSchedule()[careerRound];const select=$('track');const opt=[...select.options].find(o=>o.textContent===track);if(opt)select.value=opt.value;teamName=careerPlayerTeam;playerName=careerPlayerName;trainingMode=false;selectedMode='race';totalLaps=5;$('laps').value='5';careerActive=true;career=true;}
+function careerStartRace(round){if(round!==careerRound||round>=careerSchedule().length)return;careerPrepareRound();if(careerQualifyingDone){careerLaunchRace();return;}$('careerSessionModal').style.display='flex';}
+function careerLaunchRace(){careerQualifyingSession=false;sessionType='race';qualifyingDone=careerQualifyingDone;careerPrepareRound();qualifyingGrid=careerQualifyingDone?qualifyingGrid:[];tyreType='medium';$('careerSessionModal').style.display='none';$('careerMenu').style.display='none';$('menu').style.display='none';$('tyreChoiceModal').style.display='flex';}
+function careerLaunchQualifying(){careerPrepareRound();careerQualifyingSession=true;careerQualifyingDone=false;sessionType='qualifying';qualifyingDone=false;qualifyingGrid=[];totalLaps=1;$('careerSessionModal').style.display='none';$('careerMenu').style.display='none';$('menu').style.display='none';startGame(false);}
+
+function recordCareerResult(results){
+ if(!careerActive||sessionType!=='race')return;
+ const pts=careerCategory==='f1'?f1Points:f2Points;
+ results.forEach((r,i)=>{const key=r.name+'|'+r.team;const add=pts[i]||0;careerPoints[key]=(careerPoints[key]||0)+add;careerTeamPoints[r.team]=(careerTeamPoints[r.team]||0)+add;});
+ const playerIndex=results.findIndex(r=>r.name===careerPlayerName&&r.team===careerPlayerTeam);
+ if(playerIndex===0)careerRoundWins=(careerRoundWins||0)+1;
+ if(playerIndex>=0&&playerIndex<=2)careerPodiums=(careerPodiums||0)+1;
+ careerRound++;careerQualifyingDone=false;qualifyingDone=false;qualifyingGrid=[];
+ if(careerRound>=careerSchedule().length){
+  const leader=Object.entries(careerPoints).sort((a,b)=>b[1]-a[1])[0];
+  if(leader&&leader[0]===careerPlayerName+'|'+careerPlayerTeam)careerWins[careerCategory]++;
+  careerLastOffers=careerGenerateOffers();
+ }
+}
+function careerGenerateOffers(){
+ const standings=Object.entries(careerPoints).sort((a,b)=>b[1]-a[1]);
+ const myIndex=Math.max(0,standings.findIndex(x=>x[0]===careerPlayerName+'|'+careerPlayerTeam));
+ const rank=myIndex+1, total=Math.max(1,standings.length);
+ const playerPts=Number(careerPoints[careerPlayerName+'|'+careerPlayerTeam])||0;
+ const leaderPts=Math.max(1,Number(standings[0]?.[1])||1);
+ const pointsRatio=playerPts/leaderPts;
+ let performance=0;
+ if(rank===1)performance+=4;else if(rank<=3)performance+=3;else if(rank<=Math.ceil(total*.25))performance+=2;else if(rank<=Math.ceil(total*.5))performance+=1;
+ if((careerRoundWins||0)>=4)performance+=2;else if((careerRoundWins||0)>=1)performance+=1;
+ if((careerPodiums||0)>=6)performance+=2;else if((careerPodiums||0)>=2)performance+=1;
+ if(pointsRatio>=.80)performance+=1;
+ // Better season results unlock stronger teams; weak seasons lead to realistic lower-grid interest.
+ const tier=performance>=7?0:performance>=5?1:performance>=3?2:3;
+ const offerCount=[5,4,3,2][tier];
+ const f1=['Mercodes','Scuderio Ferarro','Red Ball','Mecloren','Racing Balls','Elpine','Hess','Eudi F1','Weliams','Eston Marton','Cadollac'];
+ const f2=Object.keys(f2Data);
+ const f1Sorted=f1.filter(t=>t!==careerPlayerTeam).sort((a,b)=>(teamPace[b]||.9)-(teamPace[a]||.9));
+ const f2Sorted=f2.filter(t=>t!==careerPlayerTeam).sort((a,b)=>(teamPace[b]||.9)-(teamPace[a]||.9));
+ const choose=(arr)=>tier===3?arr.slice(-offerCount).reverse():arr.slice(0,offerCount);
+ return {f1:choose(f1Sorted),f2:choose(f2Sorted),performance:{rank,points:playerPts,wins:careerRoundWins||0,podiums:careerPodiums||0,tier}};
+}
+const f1RosterBackup={'Mercodes':1,'Scuderio Ferarro':1,'Red Ball':1,'Mecloren':1,'Racing Balls':1,'Elpine':1,'Hess':1,'Eudi F1':1,'Weliams':1,'Eston Marton':1,'Cadollac':1};
+function renderCareerOffers(){const f1box=$('careerF1Offers'),f2box=$('careerF2Offers');const perf=careerLastOffers.performance||{};const summary=$('careerOfferSummary');if(summary)summary.textContent=`Twój sezon: ${perf.rank||'—'}. miejsce • ${perf.points||0} pkt • ${perf.wins||0} zwycięstw • ${perf.podiums||0} podiów. Oferty wynikają z tych rezultatów.`;$('careerOffersF1').style.display='block';$('careerOffersF2').style.display='block';f1box.innerHTML='';f2box.innerHTML='';(careerLastOffers.f1||[]).forEach(team=>{const b=document.createElement('button');b.textContent='Wybierz '+team;b.onclick=()=>careerAcceptOffer('f1',team);f1box.appendChild(b)});(careerLastOffers.f2||[]).forEach(team=>{const b=document.createElement('button');b.textContent='Wybierz '+team;b.onclick=()=>careerAcceptOffer('f2',team);f2box.appendChild(b)});}
+function careerAcceptOffer(category,team){const continuingDriver=careerPlayerName;careerCategory=category;applyCategory(category);careerPlayerTeam=team;careerPlayerName=continuingDriver;rosters[team]=[continuingDriver,rosters[team].find(n=>n!==continuingDriver)||('Reserve '+team)];allDrivers=Object.entries(rosters).flatMap(([t,drivers])=>drivers.map(name=>({team:t,name})));careerSeason++;careerRound=0;careerRoundWins=0;careerPodiums=0;careerCreateStandings();careerActive=true;$('careerOffers').style.display='none';renderCareerDashboard()}
+function careerShowTab(name){['drivers','teams','stats','calendar'].forEach(k=>{$('career'+({drivers:'DriversTable',teams:'TeamsTable',stats:'StatsTable',calendar:'Calendar'}[k])).style.display=k===name?'block':'none'});}
+function loop(){raf=requestAnimationFrame(loop);let dt=Math.min(clock?clock.getDelta():.016,.04);update(dt)}
+async function ensureThree(){
+ if(window.THREE)return;
+ const urls=['https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js','https://unpkg.com/three@0.152.2/build/three.min.js'];
+ for(const url of urls){
+  try{await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=url;script.onload=resolve;script.onerror=reject;document.head.appendChild(script)});if(window.THREE)return}catch(e){}
+ }
+ throw new Error('Nie udało się załadować silnika 3D. Sprawdź połączenie z internetem i spróbuj ponownie.');
+}
+async function startLightsSequence(){
+ const box=$('startLights'),lamps=[...box.querySelectorAll('.light')];
+ box.style.display='flex';lamps.forEach(x=>x.classList.remove('on'));
+ $('status').textContent='5 ŚWIATEŁ DO STARTU';renderer.render(scene,camera);
+ for(let i=0;i<5;i++){
+  await new Promise(resolve=>setTimeout(resolve,850));
+  lamps[i].classList.add('on');renderer.render(scene,camera);
+ }
+ await new Promise(resolve=>setTimeout(resolve,900));
+ lamps.forEach(x=>x.classList.remove('on'));
+ $('status').textContent='START!';
+ await new Promise(resolve=>setTimeout(resolve,350));
+ box.style.display='none';
+}
+async function startGame(isCareer=false){career=careerActive;lapElapsed=0;bestLapTime=Infinity;refreshLapHud();trackName=$('track').selectedOptions[0].text;totalLaps=trainingMode?Infinity:(sessionType==='qualifying'?1:Number($('laps').value));pitBusy=false;pitUsed=false;pitRequested=false;pitDriving=false;pitServiceReady=false;pitRouteProgress=0;tyreWear=0;$('tyreHud').textContent=`OPONY: ${tyreSpecs[tyreType].label} 100%`;$('pitStop').style.display=trainingMode?'none':'block';$('leaderboard').style.display=trainingMode?'none':'block';$('tyreHud').style.display=trainingMode?'none':'block';$('pitStop').disabled=false;$('pitStop').textContent='PIT STOP • LIMIT 80';cameraMode='chase';$('cameraToggle').textContent='📷';$('cameraToggle').title='Kamera za bolidem';$('pitModal').style.display='none';$('saveLapModal').style.display='none';$('confirmSaveLap').textContent='TAK, ZAPISZ';$('confirmSaveLap').disabled=false;$('menu').style.display='none';$('game').style.display='block';$('hud').style.display='block';$('overlay').style.display='none';$('resultsWrap').style.display='none';$('resume').style.display='block';$('status').textContent=trainingMode?'ŁADOWANIE TRENINGU...':'ŁADOWANIE TORU...';$('lapTimer').style.display='none';$('lapTiming').style.display='block';$('saveLapBtn').style.display=mpWorldBestLapsMode?'block':'none';$('mpWorldTitle').style.display=mpWorldBestLapsMode?'block':'none';$('pos').textContent=mpWorldBestLapsMode?'WORLD BEST TIMES':(trainingMode?'TRENING':$('pos').textContent);refreshLapHud();
+ try{await ensureThree();if(raf){cancelAnimationFrame(raf);raf=0}init();const initialForward=new THREE.Vector3(-Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y));camera.position.copy(player.position.clone().add(new THREE.Vector3(0,5.2,11.5).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y)));camera.lookAt(player.position.clone().add(new THREE.Vector3(0,1,0)).addScaledVector(initialForward,5));renderer.render(scene,camera);if(!trainingMode)await startLightsSequence();else $('status').textContent='TRENING — START!';active=true;clock.start();loop()}catch(err){$('startLights').style.display='none';$('hud').style.display='none';$('game').style.display='none';$('menu').style.display='block';alert(err.message||'Nie udało się uruchomić gry.');console.error(err)}}
+function pause(){if(!active)return;paused=true;$('ovtitle').textContent='Wyścig wstrzymany';$('ovtext').textContent='Odpocznij chwilę albo wróć na tor.';$('overlay').style.display='flex'}
+function goMenu(){mpWorldBestLapsMode=false;$('mpWorldTitle').style.display='none';$('saveLapBtn').style.display='none';active=false;paused=false;$('overlay').style.display='none';$('hud').style.display='none';$('lapTimer').style.display='none';$('lapTiming').style.display='none';$('game').style.display='none';$('weekendMenu').style.display='none';$('careerMenu').style.display='none';$('modeModal').style.display='none';$('skipQualiModal').style.display='none';$('careerSessionModal').style.display='none';$('multiplayerModal')?.style && ($('multiplayerModal').style.display='none');['mpProfileScreen','mpMenuScreen','mpCategoryScreen','mpSetupScreen','mpRankingScreen'].forEach(k=>$(k).style.display='none');$('menu').style.display='block';$('landing').style.display='flex';$('modeSelect').style.display='none';$('categorySelect').style.display='none';$('raceSetup').style.display='none';$('restart').style.display='block';$('resume').style.display='block';$('back').textContent='Menu główne';$('back').onclick=goMenu}
+function renderTeams(){
+ const holder=$('teamChoices');holder.innerHTML='';
+ Object.keys(rosters).forEach((name,index)=>{const b=document.createElement('button');b.type='button';b.className='team-choice'+(index?' secondary':'');b.dataset.team=name;b.textContent=(currentCategory==='f1'?'F1 • ':'F2 • ')+name;b.onclick=()=>selectTeam(name);holder.appendChild(b)});
+}
+function selectTeam(name){teamName=name;$('chosenTeam').textContent=name;document.querySelectorAll('.team-choice').forEach(b=>{const selected=b.dataset.team===name;b.classList.toggle('selected',selected);b.classList.toggle('secondary',!selected)});const choices=$('driverChoices');choices.innerHTML='';rosters[name].forEach((driver,index)=>{const b=document.createElement('button');b.type='button';b.className='driver-choice'+(index===0?' selected':' secondary');b.textContent=driver;b.onclick=()=>selectDriver(driver);choices.appendChild(b)});playerName=rosters[name][0];}
+function selectDriver(name){playerName=name;document.querySelectorAll('.driver-choice').forEach(b=>{const selected=b.textContent===name;b.classList.toggle('selected',selected);b.classList.toggle('secondary',!selected)});}
+function applyCategory(category){currentCategory=category;const data=category==='f2'?f2Data:{'Mercodes':['George Russel','Kimi Antonellix'],'Scuderio Ferarro':['Charles Leclercq','Lewis Hamiltone'],'Red Ball':['Max Verstapen','Isack Hadjaro'],'Mecloren':['Lando Noris','Oscar Piastrix'],'Racing Balls':['Liam Lawsonn','Arvid Lindblom'],'Elpine':['Pierre Gaslye','Franco Colapinto'],'Hess':['Esteban Oconne','Oliver Bearmane'],'Eudi F1':['Nico Hulkenberg','Gabriel Bortoletox'],'Weliams':['Alexander Albono','Carlos Sainzo'],'Eston Marton':['Fernando Alonsi','Lance Strollan'],'Cadollac':['Sergio Perezo','Valtteri Bottaso']};Object.keys(rosters).forEach(k=>delete rosters[k]);Object.assign(rosters,data);allDrivers=Object.entries(rosters).flatMap(([team,drivers])=>drivers.map(name=>({team,name})));if(category==='f2'){Object.keys(teamPace).forEach(k=>delete teamPace[k]);f2Names.forEach((n,i)=>teamPace[n]=1-i*.0105);f2Names.forEach((n,i)=>{teamColors[n]=f2Colors[i];teamSecondary[n]=f2Accents[i];teamLabels[n]=n.toUpperCase()})}else{Object.assign(teamPace,{'Mercodes':1.000,'Scuderio Ferarro':.992,'Red Ball':.986,'Mecloren':.986,'Racing Balls':.947,'Elpine':.944,'Hess':.940,'Eudi F1':.934,'Weliams':.928,'Eston Marton':.885,'Cadollac':.883});Object.assign(teamColors,{'Scuderio Ferarro':0xd71920,'Mercodes':0xc8cdd2,'Red Ball':0x14264b,'Mecloren':0xff8000,'Racing Balls':0xe8e8e8,'Hess':0xf0f0f0,'Eston Marton':0x07543d,'Eudi F1':0xa9adb3,'Weliams':0x173b70,'Elpine':0xe66ba5,'Cadollac':0x171717});}renderTeams();selectTeam(Object.keys(rosters)[0]);$('setupSubtitle').textContent=category==='f2'?'F2 CARS • fikcyjne nazwy, malowania inspirowane Formułą 2':'F1 CARS • wybierz zespół, kierowcę i tor';}
+function showSetup(mode,category){mpWorldBestLapsMode=false;selectedMode=mode;trainingMode=mode==='training';applyCategory(category);$('landing').style.display='none';$('modeSelect').style.display='none';$('categorySelect').style.display='none';$('raceSetup').style.display='block';$('raceHelp').style.display=trainingMode?'none':'block';$('driverChoices').parentElement.style.display=trainingMode?'none':'block';$('laps').style.display=trainingMode?'none':'block';document.querySelector('label[for="laps"]').style.display=trainingMode?'none':'block';$('aiLevel').parentElement.style.display=trainingMode?'none':'block';$('startRace').textContent=trainingMode?'🏁 ROZPOCZNIJ TRENING':'🏁 ROZPOCZNIJ WYŚCIG';$('startRace').onclick=()=>{if(trainingMode){sessionType='training';qualifyingDone=false;qualifyingGrid=[];totalLaps=Infinity;startGame(false)}else{$('modeModal').style.display='flex'}};}
+$('aiLevel').addEventListener('input',e=>{aiLevel=Number(e.target.value);$('aiLevelValue').textContent=aiLevel});
+
+const mpCountries=['Afghanistan','Albania','Algeria','Andorra','Angola','Argentina','Armenia','Australia','Austria','Azerbaijan','Bahrain','Bangladesh','Belgium','Bolivia','Bosnia and Herzegovina','Brazil','Bulgaria','Cambodia','Cameroon','Canada','Chile','China','Colombia','Costa Rica','Croatia','Cyprus','Czechia','Denmark','Dominican Republic','Ecuador','Egypt','Estonia','Finland','France','Georgia','Germany','Ghana','Greece','Hungary','Iceland','India','Indonesia','Ireland','Israel','Italy','Jamaica','Japan','Kazakhstan','Kenya','Latvia','Lithuania','Luxembourg','Malaysia','Malta','Mexico','Monaco','Mongolia','Montenegro','Morocco','Nepal','Netherlands','New Zealand','Nigeria','North Macedonia','Norway','Pakistan','Peru','Philippines','Poland','Portugal','Qatar','Romania','Saudi Arabia','Serbia','Singapore','Slovakia','Slovenia','South Africa','South Korea','Spain','Sri Lanka','Sweden','Switzerland','Thailand','Turkey','Ukraine','United Arab Emirates','United Kingdom','United States','Uruguay','Vietnam'];
+mpCountries.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;$('mpCountry').appendChild(o)});
+let mpCategory='f1';let mpProfile=null;let mpWorldBestLapsMode=false;
+function mpShow(id){['landing','modeSelect','mpProfileScreen','mpMenuScreen','mpCategoryScreen','mpSetupScreen','mpRankingScreen'].forEach(k=>$(k).style.display='none');$(id).style.display='flex'}
+function mpPlayerId(){if(!mpProfile)return null;if(!mpProfile.playerId){mpProfile.playerId=(crypto.randomUUID?crypto.randomUUID():('xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})));localStorage.setItem('f1r2027_mp_profile',JSON.stringify(mpProfile));}return mpProfile.playerId}
+// Publiczna konfiguracja Supabase. Klucz publishable jest przeznaczony do użycia w przeglądarce.
+window.F1R2027_SUPABASE={url:'https://bdzsmdfgepclcrkdsksr.supabase.co',anonKey:'sb_publishable_AdFeOeZpX3haIu6gRJSwQw_4VyA8KIT'};
+function mpApiReady(){const c=window.F1R2027_SUPABASE;return !!(c&&c.url&&c.anonKey)}
+function mpApiHeaders(){const c=window.F1R2027_SUPABASE;return {'Content-Type':'application/json','apikey':c.anonKey}}
+async function mpSubmitLap(payload){if(!mpApiReady())throw new Error('Brak konfiguracji serwera.');const c=window.F1R2027_SUPABASE;const r=await fetch(c.url.replace(/\/$/, '')+'/functions/v1/submit-lap',{method:'POST',headers:mpApiHeaders(),body:JSON.stringify(payload)});const raw=await r.text();let data={};try{data=raw?JSON.parse(raw):{}}catch(e){data={response_text:raw}}if(!r.ok){const details=[data.error||'Błąd serwera',data.diagnostic_code?'Kod: '+data.diagnostic_code:'',data.diagnostic_message||'',data.message||'',data.response_text||''].filter(Boolean).join(' — ');throw new Error('HTTP '+r.status+': '+details)}return data;}
+async function mpLoadWorldTimes(category,track){if(!mpApiReady())throw new Error('Brak konfiguracji serwera.');const c=window.F1R2027_SUPABASE;const base=c.url.replace(/\/$/, '')+'/rest/v1/world_best_times';const params=new URLSearchParams({select:'position,nickname,country,team,lap_time_ms,category,track',category:'eq.'+category,track:'eq.'+track,order:'position.asc',limit:'50'});const r=await fetch(base+'?'+params.toString(),{headers:{'apikey':c.anonKey}});const data=await r.json().catch(()=>[]);if(!r.ok)throw new Error(data.message||data.error||'Nie udało się pobrać rankingu.');return Array.isArray(data)?data:[];}
+async function mpLoadOwnTime(category,track,nickname){if(!mpApiReady())return null;const c=window.F1R2027_SUPABASE;const base=c.url.replace(/\/$/, '')+'/rest/v1/world_best_times';const params=new URLSearchParams({select:'position,nickname,country,team,lap_time_ms',category:'eq.'+category,track:'eq.'+track,nickname:'eq.'+nickname,order:'lap_time_ms.asc',limit:'1'});const r=await fetch(base+'?'+params.toString(),{headers:{'apikey':c.anonKey}});const data=await r.json().catch(()=>[]);if(!r.ok)throw new Error(data.message||data.error||'Nie udało się pobrać Twojego wyniku.');return Array.isArray(data)&&data.length?data[0]:null;}
+function mpOpen(){try{mpProfile=JSON.parse(localStorage.getItem('f1r2027_mp_profile')||'null')}catch(e){mpProfile=null}if(mpProfile&&mpProfile.nick&&mpProfile.country){mpPlayerId();mpShow('mpMenuScreen');$('mpProfileSummary').textContent=mpProfile.nick+' • '+mpProfile.country}else{mpShow('mpProfileScreen');$('mpNick').value='';$('mpCountry').value=''}}
+function mpOpenSetup(cat){mpCategory=cat;const track=$('mpTrack'),team=$('mpTeam');track.innerHTML=$('track').innerHTML;team.innerHTML='';const teams=cat==='f1'?['Mercodes','Scuderio Ferarro','Red Ball','Mecloren','Racing Balls','Elpine','Hess','Eudi F1','Weliams','Eston Marton','Cadollac']:Object.keys(f2Data);teams.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;team.appendChild(o)});mpShow('mpSetupScreen')}
+$('mpProfileSave').onclick=()=>{const nick=$('mpNick').value.trim(),country=$('mpCountry').value;if(nick.length<2){alert('Nick musi mieć co najmniej 2 znaki.');return}if(!country){alert('Wybierz swój prawdziwy kraj.');return}mpProfile={nick,country,playerId:(crypto.randomUUID?crypto.randomUUID():null)};localStorage.setItem('f1r2027_mp_profile',JSON.stringify(mpProfile));$('mpProfileSummary').textContent=nick+' • '+country;mpShow('mpMenuScreen')};
+$('mpProfileBack').onclick=()=>mpShow('modeSelect');$('mpMenuBack').onclick=()=>mpShow('modeSelect');$('mpWorldTimes').onclick=()=>mpShow('mpCategoryScreen');$('mpOnlineRace').onclick=()=>alert('COMING SOON');$('mpCategoryBack').onclick=()=>mpShow('mpMenuScreen');$('mpF1').onclick=()=>mpOpenSetup('f1');$('mpF2').onclick=()=>mpOpenSetup('f2');$('mpSetupBack').onclick=()=>mpShow('mpCategoryScreen');
+$('mpShowRanking').onclick=async()=>{const trackName=$('mpTrack').selectedOptions[0].textContent,team=$('mpTeam').value,category=mpCategory.toUpperCase();$('mpRankingHeading').textContent=category+' • '+trackName;$('mpRankRows').innerHTML='';const ownRank=$('mpOwnRank');ownRank.textContent='Łączenie z rankingiem...';mpShow('mpRankingScreen');$('mpRankScroll').scrollTop=0;try{const records=await mpLoadWorldTimes(category,trackName);records.forEach((r,i)=>{const tr=document.createElement('tr');if(r.nickname===mpProfile.nick)tr.style.background='#174b32';[String(r.position||i+1),r.nickname,r.country,r.team,formatLapTime(Number(r.lap_time_ms)/1000)].forEach(v=>{const td=document.createElement('td');td.textContent=v??'—';tr.appendChild(td)});$('mpRankRows').appendChild(tr)});for(let i=records.length;i<50;i++){const tr=document.createElement('tr');[String(i+1),'—','—','—','—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});$('mpRankRows').appendChild(tr)}const own=await mpLoadOwnTime(category,trackName,mpProfile.nick);if(own){ownRank.textContent=mpProfile.nick+' • '+own.country+' • '+own.team+' • miejsce '+own.position+' • '+(Number(own.lap_time_ms)/1000).toFixed(3)+' s';}else{ownRank.textContent=mpProfile.nick+' • '+mpProfile.country+' • '+team+' • brak zapisanego rekordu na tym torze.'}}catch(e){ownRank.textContent=e.message;for(let i=1;i<=50;i++){const tr=document.createElement('tr');[String(i),'—','—','—','—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});$('mpRankRows').appendChild(tr)}}};$('mpRankingBack').onclick=()=>mpShow('mpSetupScreen');$('mpDoLaps').onclick=()=>{mpWorldBestLapsMode=true;const chosenTrack=$('mpTrack').value,chosenTeam=$('mpTeam').value;trainingMode=true;selectedMode='training';careerActive=false;career=false;applyCategory(mpCategory);const trackOption=[...$('track').options].find(o=>o.value===chosenTrack);if(trackOption)$('track').value=chosenTrack;else{const trackText=$('mpTrack').selectedOptions[0]?.textContent;const matching=[...$('track').options].find(o=>o.textContent===trackText);if(matching)$('track').value=matching.value;}selectTeam(chosenTeam);playerName=mpProfile?.nick||rosters[chosenTeam]?.[0]||'';sessionType='training';qualifyingDone=false;qualifyingGrid=[];totalLaps=Infinity;mpShow('modeSelect');$('raceSetup').style.display='none';startGame(false);};
+$('saveLapBtn').onclick=()=>{const saved=Number.isFinite(bestLapTime)?formatLapTime(bestLapTime):null;$('saveLapTime').textContent=saved||'BRAK UKOŃCZONEGO OKRĄŻENIA';$('saveLapMessage').textContent=saved?'Zapiszesz swój najlepszy czas z tej sesji.':'Najpierw ukończ przynajmniej jedno pełne okrążenie.';$('confirmSaveLap').style.display='block';$('cancelSaveLap').style.display='block';$('saveGoRanking').style.display='none';$('saveContinueLaps').style.display='none';$('confirmSaveLap').textContent='TAK, ZAPISZ';$('confirmSaveLap').disabled=!saved;$('saveLapModal').style.display='flex'};
+$('cancelSaveLap').onclick=()=>$('saveLapModal').style.display='none';
+$('saveContinueLaps').onclick=()=>{$('saveLapModal').style.display='none';$('saveGoRanking').style.display='none';$('saveContinueLaps').style.display='none';};
+$('saveGoRanking').onclick=()=>{$('saveLapModal').style.display='none';active=false;paused=false;$('game').style.display='none';$('hud').style.display='none';$('lapTiming').style.display='none';$('mpWorldTitle').style.display='none';$('menu').style.display='block';$('mpShowRanking').click();};
+$('confirmSaveLap').onclick=async()=>{if(!Number.isFinite(bestLapTime))return;const record={time:bestLapTime,formatted:formatLapTime(bestLapTime),category:mpCategory,track:$('mpTrack').selectedOptions[0]?.textContent||trackName,team:$('mpTeam').value||teamName,date:new Date().toISOString()};try{localStorage.setItem('f1r2027_last_saved_lap',JSON.stringify(record));if(!mpApiReady())throw new Error('Brak konfiguracji serwera.');$('confirmSaveLap').disabled=true;$('saveLapMessage').textContent='Wysyłanie rekordu na serwer...';await mpSubmitLap({nickname:mpProfile.nick,country:mpProfile.country,category:mpCategory.toUpperCase(),track:record.track,team:record.team,lap_time_ms:Math.round(bestLapTime*1000)});$('saveLapMessage').textContent='Rekord wysłany na serwer World Best Times!';$('confirmSaveLap').style.display='none';$('cancelSaveLap').style.display='none';$('saveGoRanking').style.display='block';$('saveContinueLaps').style.display='block';}catch(e){$('saveLapMessage').textContent=e.message;$('confirmSaveLap').disabled=false;}};
+$('playNow').onclick=()=>{$('landing').style.display='none';$('modeSelect').style.display='flex'};
+$('modeBack').onclick=()=>{$('modeSelect').style.display='none';$('landing').style.display='flex'};
+$('raceMode').onclick=()=>{$('modeSelect').style.display='none';$('categorySelect').style.display='flex'};
+let choosingTrainingCategory=false;$('trainingMode').onclick=()=>{choosingTrainingCategory=true;$('modeSelect').style.display='none';$('categorySelect').style.display='flex';$('categorySelect').querySelector('.brand').innerHTML='WYBIERZ <span>KATEGORIĘ TRENINGU</span>';};
+$('multiplayerMode').onclick=mpOpen;
+$('careerRaceNow').onclick=careerLaunchRace;$('careerQualiFirst').onclick=careerLaunchQualifying;$('careerSessionCancel').onclick=()=>{$('careerSessionModal').style.display='none'};
+$('careerAiLevel').addEventListener('input',e=>{careerDifficulty=Number(e.target.value);aiLevel=careerDifficulty;$('careerAiLevelValue').textContent=careerDifficulty;$('careerDifficultyHint').textContent=careerDifficulty<30?'Łatwo — AI będzie mniej wymagające.':careerDifficulty<70?'Zrównoważona rywalizacja.':'Trudno — AI będzie szybsze i bardziej wymagające.';});
+$('careerMode').onclick=()=>{$('modeSelect').style.display='none';$('careerMenu').style.display='block';$('careerChoose').style.display='block';$('careerTeamPick').style.display='none';$('careerDashboard').style.display='none';$('careerOffers').style.display='none';careerActive=false};
+$('careerBack').onclick=()=>{$('careerMenu').style.display='none';$('modeSelect').style.display='flex';careerActive=false;career=false};
+$('careerF1').onclick=()=>careerInit('f1');$('careerF2').onclick=()=>careerInit('f2');
+$('careerExistingDriver').onclick=()=>{careerCustomMode=false;$('careerCustomForm').style.display='none';$('careerDriverHeading').textContent='Wybierz kierowcę';if(careerPlayerTeam)careerPlayerName=careerReplaceDriver;};
+$('careerCreateDriver').onclick=()=>{careerCustomMode=true;$('careerCustomForm').style.display='block';$('careerDriverHeading').textContent='Wybierz kierowcę, którego miejsce zajmiesz';};
+$('careerConfirmTeam').onclick=()=>{if(!careerPlayerTeam||!careerReplaceDriver){alert('Wybierz zespół i kierowcę.');return;}if(careerCustomMode){const first=$('careerFirstName').value.trim(),last=$('careerLastName').value.trim();if(!first||!last){alert('Wpisz imię i nazwisko swojego kierowcy.');return;}const fullName=first+' '+last;if(allDrivers.some(d=>d.name.toLowerCase()===fullName.toLowerCase())){alert('Kierowca o takim imieniu i nazwisku już istnieje. Wybierz inne dane.');return;}if(!rosters[careerPlayerTeam].includes(careerReplaceDriver)){alert('Wybierz kierowcę, którego chcesz zastąpić.');return;}rosters[careerPlayerTeam]=rosters[careerPlayerTeam].map(n=>n===careerReplaceDriver?fullName:n);allDrivers=Object.entries(rosters).flatMap(([t,drivers])=>drivers.map(name=>({team:t,name})));careerPlayerName=fullName;}else{careerPlayerName=careerReplaceDriver;}if(!careerPlayerName)return;careerCreateStandings();careerRound=0;careerSeason=1;renderCareerDashboard()};$('careerStartCurrent').onclick=()=>careerStartRace(careerRound);document.querySelectorAll('[data-career-tab]').forEach(b=>b.onclick=()=>careerShowTab(b.dataset.careerTab));
+$('categoryBack').onclick=()=>{$('categorySelect').style.display='none';$('modeSelect').style.display='flex'};
+$('f1Category').onclick=()=>{const m=choosingTrainingCategory?'training':'race';choosingTrainingCategory=false;$('categorySelect').querySelector('.brand').innerHTML='WYBIERZ <span>KATEGORIĘ</span>';showSetup(m,'f1')};$('f2Category').onclick=()=>{const m=choosingTrainingCategory?'training':'race';choosingTrainingCategory=false;$('categorySelect').querySelector('.brand').innerHTML='WYBIERZ <span>KATEGORIĘ</span>';showSetup(m,'f2')};
+$('setupBack').onclick=()=>{$('raceSetup').style.display='none';if(trainingMode){$('modeSelect').style.display='flex'}else{$('categorySelect').style.display='flex'}};
+$('startRace').onclick=()=>{$('modeModal').style.display='flex'};
+$('modeCancel').onclick=()=>{$('modeModal').style.display='none'};
+$('directRace').onclick=()=>{$('modeModal').style.display='none';sessionType='race';qualifyingDone=false;qualifyingGrid=[];$('tyreChoiceModal').style.display='flex'};
+$('fullWeekend').onclick=()=>{$('modeModal').style.display='none';sessionType='qualifying';qualifyingDone=false;qualifyingGrid=[];startGame(false)};
+$('weekendBack').onclick=()=>{$('weekendMenu').style.display='none';$('menu').style.display='block'};
+$('qualifying').onclick=()=>{$('weekendMenu').style.display='none';sessionType='qualifying';qualifyingDone=false;qualifyingGrid=[];startGame(false)};
+$('weekendRace').onclick=()=>{if(!qualifyingDone){$('skipQualiModal').style.display='flex'}else{$('weekendMenu').style.display='none';sessionType='race';pendingSessionType='race';$('tyreChoiceModal').style.display='flex'}};
+$('skipNo').onclick=()=>{$('skipQualiModal').style.display='none'};
+$('skipYes').onclick=()=>{$('skipQualiModal').style.display='none';$('weekendMenu').style.display='none';sessionType='race';pendingSessionType='race';$('tyreChoiceModal').style.display='flex'};
+$('closeNews').onclick=()=>$('newsModal').style.display='none';
+$('confirmStartTyre').onclick=()=>{$('tyreChoiceModal').style.display='none';startGame(false)};
+document.querySelectorAll('[data-start-tyre]').forEach(b=>b.onclick=()=>{tyreType=b.dataset.startTyre;document.querySelectorAll('[data-start-tyre]').forEach(x=>x.classList.toggle('selected',x===b));});
+$('pause').onclick=pause;
+$('cameraToggle').onclick=()=>{cameraMode=cameraMode==='chase'?'onboard':(cameraMode==='onboard'?'helmet':'chase');$('cameraToggle').title=cameraMode==='chase'?'Kamera za bolidem':(cameraMode==='onboard'?'Kamera kokpitowa':'Kamera nad kaskiem');$('cameraToggle').textContent=cameraMode==='helmet'?'🎥':'📷'};
+$('pitStop').onclick=()=>{if(!active||paused||playerFinished||pitBusy||pitUsed||pitDriving)return;const near=nearestT(player.position),t=near.t,atPitEntry=(t>.925||t<.005),kmh=speed*3.6;if(!atPitEntry){$('status').textContent='PIT LANE: ZJEDŹ PRZY OZNACZONYM WJEŹDZIE';return;}if(kmh>80.5){$('status').textContent='PIT LANE: LIMIT 80 KM/H — ZWOLNIJ!';return;}pitRequested=true;pitDriving=true;pitRouteProgress=0;pitServiceReady=false;speed=Math.max(10,speed);$('status').textContent='WJAZD DO ALEI SERWISOWEJ — LIMIT 80 KM/H';};
+document.querySelectorAll('[data-tyre]').forEach(b=>b.onclick=async()=>{if(!pitBusy||!pitRequested||!pitServiceReady)return;tyreType=b.dataset.tyre;tyreWear=0;$('tyreHud').textContent=`OPONY: ${tyreSpecs[tyreType].label} 100%`;$('pitMessage').textContent='MECHANICY WYMIENIAJĄ OPONY...';document.querySelectorAll('[data-tyre]').forEach(x=>x.disabled=true);await new Promise(resolve=>setTimeout(resolve,4200));document.querySelectorAll('[data-tyre]').forEach(x=>x.disabled=false);$('pitModal').style.display='none';pitServiceReady=false;pitBusy=false;pitRouteProgress=.58;speed=14;active=true;clock.start();$('status').textContent=`WYJAZD ZE STANOWISKA — ${tyreSpecs[tyreType].label}`});
+$('resume').onclick=()=>{paused=false;$('overlay').style.display='none';clock.start()};
+$('restart').onclick=()=>startGame(career);$('back').onclick=goMenu;
+document.querySelectorAll('[data-control]').forEach(b=>{let k=b.dataset.control;const down=e=>{e.preventDefault();controls[k]=true};const up=e=>{e.preventDefault();controls[k]=false};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up)});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')controls.left=true;if(e.key==='ArrowRight'||e.key==='d')controls.right=true;if(e.key==='ArrowUp'||e.key==='w')controls.gas=true;if(e.key==='ArrowDown'||e.key==='s')controls.brake=true;if(e.key==='Escape')pause()});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')controls.left=false;if(e.key==='ArrowRight'||e.key==='d')controls.right=false;if(e.key==='ArrowUp'||e.key==='w')controls.gas=false;if(e.key==='ArrowDown'||e.key==='s')controls.brake=false});
+addEventListener('resize',()=>{if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}});
+
+// FINAL UPDATE v3.7: AI tyre wear, visible tyre condition, pit-lane speed cap, performance-based career offers
+const CAREER_SAVE_KEY='f1racing2027_career_save_v1';
+function careerSnapshot(){return {version:1,category:careerCategory,season:careerSeason,round:careerRound,team:careerPlayerTeam,name:careerPlayerName,points:careerPoints,teamPoints:careerTeamPoints,wins:careerWins,lastOffers:careerLastOffers,difficulty:careerDifficulty,qualifyingDone:careerQualifyingDone,qualifyingGrid:qualifyingGrid,rosters:rosters,customMode:careerCustomMode,replaceDriver:careerReplaceDriver,roundWins:careerRoundWins||0,podiums:careerPodiums||0,savedAt:new Date().toISOString()};}
+function careerSaveNow(){try{if(!careerActive||!careerPlayerTeam||!careerPlayerName){setCareerSaveStatus('Najpierw rozpocznij karierę, aby zapisać postępy.');return false;}localStorage.setItem(CAREER_SAVE_KEY,JSON.stringify(careerSnapshot()));setCareerSaveStatus('Postępy kariery zapisane na tym urządzeniu.');return true;}catch(e){setCareerSaveStatus('Nie udało się zapisać kariery w tej przeglądarce.');return false;}}
+function setCareerSaveStatus(msg){['careerSaveStatus','careerSaveStatusDash'].forEach(id=>{const el=$(id);if(el)el.textContent=msg;});}
+function careerLoadNow(){let d;try{const raw=localStorage.getItem(CAREER_SAVE_KEY);if(!raw){setCareerSaveStatus('Nie znaleziono zapisanego postępu kariery.');return false;}d=JSON.parse(raw);}catch(e){setCareerSaveStatus('Zapis kariery jest nieczytelny.');return false;}if(!d||d.version!==1||!d.team||!d.name||!['f1','f2'].includes(d.category)){setCareerSaveStatus('Zapis kariery jest nieprawidłowy.');return false;}
+ try{Object.keys(d.rosters||{}).forEach(k=>{if(Array.isArray(d.rosters[k]))rosters[k]=d.rosters[k];});allDrivers=Object.entries(rosters).flatMap(([team,drivers])=>drivers.map(name=>({team,name})));careerCategory=d.category;currentCategory=d.category;applyCategory(d.category);careerSeason=Math.max(1,Number(d.season)||1);careerRound=Math.max(0,Number(d.round)||0);careerPlayerTeam=d.team;careerPlayerName=d.name;careerPoints=d.points||{};careerTeamPoints=d.teamPoints||{};careerWins=d.wins||{f1:0,f2:0};careerLastOffers=d.lastOffers||[];careerDifficulty=Math.max(1,Math.min(100,Number(d.difficulty)||50));aiLevel=careerDifficulty;careerQualifyingDone=!!d.qualifyingDone;qualifyingDone=careerQualifyingDone;qualifyingGrid=Array.isArray(d.qualifyingGrid)?d.qualifyingGrid:[];careerCustomMode=!!d.customMode;careerReplaceDriver=d.replaceDriver||'';careerRoundWins=Number(d.roundWins)||0;careerPodiums=Number(d.podiums)||0;careerActive=true;career=true;$('careerAiLevel').value=careerDifficulty;$('careerAiLevelValue').textContent=careerDifficulty;$('careerDifficultyLive').value=careerDifficulty;$('careerDifficultyLiveValue').textContent=careerDifficulty;$('careerChoose').style.display='none';$('careerTeamPick').style.display='none';$('careerDashboard').style.display='block';$('careerOffers').style.display='none';$('careerMenu').style.display='block';$('menu').style.display='block';$('modeSelect').style.display='none';renderCareerDashboard();setCareerSaveStatus('Wczytano poprzednią karierę.');return true;}catch(e){setCareerSaveStatus('Nie udało się wczytać kariery: '+e.message);return false;}}
+$('careerConfirmTeam').addEventListener('click',()=>setTimeout(()=>{if(careerActive&&careerPlayerTeam&&careerPlayerName)careerSaveNow();},0));
+$('careerSave').addEventListener('click',careerSaveNow);$('careerSaveDash').addEventListener('click',careerSaveNow);$('careerLoad').addEventListener('click',careerLoadNow);$('careerLoadDash').addEventListener('click',careerLoadNow);
+$('careerDifficultyLive').addEventListener('input',e=>{careerDifficulty=Math.max(1,Math.min(100,Number(e.target.value)||50));aiLevel=careerDifficulty;$('careerDifficultyLiveValue').textContent=careerDifficulty;$('careerAiLevel').value=careerDifficulty;$('careerAiLevelValue').textContent=careerDifficulty;$('careerDifficultySummary').textContent='Poziom trudności kariery: '+careerDifficulty+'/100';if(careerActive)careerSaveNow();});
+// Save automatically after completed race and when changing team at season end.
+const oldRecordCareerResult=recordCareerResult;
+recordCareerResult=function(results){oldRecordCareerResult(results);if(careerActive)careerSaveNow();};
+const oldCareerAcceptOffer=careerAcceptOffer;
+careerAcceptOffer=function(category,team){oldCareerAcceptOffer(category,team);careerSaveNow();};
+
+const translations={
+ en:{'Zobacz swoje umiejętności na torze!':'Test your skills on the track!','GRAJ':'PLAY','WYBIERZ TRYB':'SELECT MODE','TRYB KARIERY 🏎️':'CAREER MODE 🏎️','WYŚCIG':'RACE','TRENING':'PRACTICE','Wróć':'Back','KARIERA KIEROWCY':'DRIVER CAREER','Poziom trudności kariery':'Career difficulty','Trudność AI:':'AI difficulty:','Jak chcesz zacząć karierę?':'How do you want to start your career?','WCZYTAJ KARIERĘ':'LOAD CAREER','ZAPISZ POSTĘPY':'SAVE PROGRESS','Od razu zaczynam F1 i wybieram zespół':'Start directly in F1 and choose a team','Wybieram zespół w F2':'Choose a team in F2','Wybierz sposób rozpoczęcia kariery':'Choose how to start your career','Wybierz istniejącego kierowcę':'Choose an existing driver','STWÓRZ WŁASNEGO KIEROWCĘ':'CREATE YOUR DRIVER','Wybierz zespół':'Choose a team','Wybierz kierowcę':'Choose a driver','ROZPOCZNIJ KARIERĘ':'START CAREER','ROZPOCZNIJ OBECNY WYŚCIG':'START CURRENT RACE','Zmień trudność AI w trakcie kariery:':'Change AI difficulty during career:','TABELA KIEROWCÓW':'DRIVERS STANDINGS','TABELA KONSTRUKTORÓW':'CONSTRUCTORS STANDINGS','STATYSTYKI KIEROWCÓW':'DRIVER STATISTICS','KALENDARZ / START WYŚCIGU':'CALENDAR / START RACE','AKTUALNOŚCI':'NEWS','Co nowego?':'What’s new?','ROZUMIEM':'GOT IT','Wybierz kategorię':'SELECT CATEGORY','Wróć do menu':'Back to menu','Wybierz tor':'Choose track','Wybierz zespół':'Choose team'},
+ es:{'Zobacz swoje umiejętności na torze!':'¡Demuestra tus habilidades en la pista!','GRAJ':'JUGAR','WYBIERZ TRYB':'ELIGE MODO','TRYB KARIERY 🏎️':'MODO CARRERA 🏎️','WYŚCIG':'CARRERA','TRENING':'ENTRENAMIENTO','Wróć':'Volver','KARIERA KIEROWCY':'CARRERA DEL PILOTO','Poziom trudności kariery':'Dificultad de carrera','Trudność AI:':'Dificultad de IA:','Jak chcesz zacząć karierę?':'¿Cómo quieres comenzar tu carrera?','WCZYTAJ KARIERĘ':'CARGAR CARRERA','ZAPISZ POSTĘPY':'GUARDAR PROGRESO','Od razu zaczynam F1 i wybieram zespół':'Empezar directamente en F1 y elegir equipo','Wybieram zespół w F2':'Elegir un equipo de F2','Wybierz sposób rozpoczęcia kariery':'Elige cómo comenzar la carrera','Wybierz istniejącego kierowcę':'Elegir piloto existente','STWÓRZ WŁASNEGO KIEROWCĘ':'CREAR TU PILOTO','Wybierz zespół':'Elegir equipo','Wybierz kierowcę':'Elegir piloto','ROZPOCZNIJ KARIERĘ':'COMENZAR CARRERA','ROZPOCZNIJ OBECNY WYŚCIG':'INICIAR CARRERA ACTUAL','Zmień trudność AI w trakcie kariery:':'Cambiar dificultad de IA durante la carrera:','TABELA KIEROWCÓW':'CLASIFICACIÓN DE PILOTOS','TABELA KONSTRUKTORÓW':'CLASIFICACIÓN DE EQUIPOS','STATYSTYKI KIEROWCÓW':'ESTADÍSTICAS DE PILOTOS','KALENDARZ / START WYŚCIGU':'CALENDARIO / INICIAR CARRERA','AKTUALNOŚCI':'NOTICIAS','Co nowego?':'¿Qué hay de nuevo?','ROZUMIEM':'ENTENDIDO','Wróć do menu':'Volver al menú'},
+ fr:{'Zobacz swoje umiejętności na torze!':'Montrez vos talents sur la piste !','GRAJ':'JOUER','WYBIERZ TRYB':'CHOISIR LE MODE','TRYB KARIERY 🏎️':'MODE CARRIÈRE 🏎️','WYŚCIG':'COURSE','TRENING':'ENTRAÎNEMENT','Wróć':'Retour','KARIERA KIEROWCY':'CARRIÈRE PILOTE','Poziom trudności kariery':'Difficulté de carrière','Trudność AI:':'Difficulté de l’IA :','Jak chcesz zacząć karierę?':'Comment voulez-vous commencer votre carrière ?','WCZYTAJ KARIERĘ':'CHARGER LA CARRIÈRE','ZAPISZ POSTĘPY':'ENREGISTRER LA PROGRESSION','Od razu zaczynam F1 i wybieram zespół':'Commencer directement en F1 et choisir une équipe','Wybieram zespół w F2':'Choisir une équipe en F2','Wybierz sposób rozpoczęcia kariery':'Choisir comment commencer la carrière','Wybierz istniejącego kierowcę':'Choisir un pilote existant','STWÓRZ WŁASNEGO KIEROWCĘ':'CRÉER VOTRE PILOTE','Wybierz zespół':'Choisir une équipe','Wybierz kierowcę':'Choisir un pilote','ROZPOCZNIJ KARIERĘ':'COMMENCER LA CARRIÈRE','ROZPOCZNIJ OBECNY WYŚCIG':'LANCER LA COURSE ACTUELLE','Zmień trudność AI w trakcie kariery :':'Changer la difficulté de l’IA pendant la carrière :','TABELA KIEROWCÓW':'CLASSEMENT DES PILOTES','TABELA KONSTRUKTORÓW':'CLASSEMENT DES ÉCURIES','STATYSTYKI KIEROWCÓW':'STATISTIQUES DES PILOTES','KALENDARZ / START WYŚCIGU':'CALENDRIER / DÉPART','AKTUALNOŚCI':'ACTUALITÉS','Co nowego?':'Quoi de neuf ?','ROZUMIEM':'COMPRIS','Wróć do menu':'Retour au menu'}
+};
+function translatePage(){const lang=$('languageSelect')?.value||'pl';const dict=translations[lang];if(!dict)return;const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(n=>{if(!n.__originalText)n.__originalText=n.nodeValue;const original=n.__originalText.trim();if(!original)return;let translated=dict[original];if(!translated){for(const [a,b] of Object.entries(dict)){if(original.startsWith(a)){translated=b+original.slice(a.length);break;}}}if(translated)n.nodeValue=n.__originalText.replace(original,translated);else n.nodeValue=n.__originalText;});document.querySelectorAll('input[placeholder],button[title]').forEach(el=>{const attr=el.hasAttribute('placeholder')?'placeholder':'title';if(!el.dataset['orig'+attr])el.dataset['orig'+attr]=el.getAttribute(attr);const val=el.dataset['orig'+attr];el.setAttribute(attr,dict[val]||val);});}
+try{const savedLang=localStorage.getItem('f1racing2027_language');if(savedLang&&['pl','en','es','fr'].includes(savedLang))$('languageSelect').value=savedLang;}catch(e){}
+$('languageSelect').addEventListener('change',()=>{try{localStorage.setItem('f1racing2027_language',$('languageSelect').value);}catch(e){}translatePage();});
+translatePage();
+})();
+</script>
+</body></html>
